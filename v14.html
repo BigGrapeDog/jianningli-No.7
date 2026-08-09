@@ -1,0 +1,2847 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>建宁里7号 · 故事集</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { height:100%; background:#050505; }
+  body {
+    font-family: "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif;
+    color:#9d9d9d;
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---- film grain ---- */
+  #grain {
+    position:fixed; inset:-100px; z-index:40; pointer-events:none; opacity:.05;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation: grainShift .6s steps(4) infinite;
+  }
+  @keyframes grainShift {
+    0%{transform:translate(0,0)} 25%{transform:translate(-18px,12px)}
+    50%{transform:translate(14px,-20px)} 75%{transform:translate(-10px,-14px)}
+    100%{transform:translate(0,0)}
+  }
+
+  /* ---- vignette ---- */
+  #vignette {
+    position:fixed; inset:0; z-index:30; pointer-events:none;
+    background:radial-gradient(ellipse at center, transparent 46%, rgba(0,0,0,.78) 100%);
+  }
+
+  /* ---- reading column ---- */
+  #stage {
+    position:relative; z-index:10;
+    max-width:640px; height:100%; margin:0 auto;
+    padding:8vh 28px 16vh;
+    overflow-y:auto; scrollbar-width:none;
+  }
+  #stage::-webkit-scrollbar { display:none; }
+
+  .line {
+    margin:0 0 1.6em 0;
+    font-size:17px; line-height:2.1; letter-spacing:.08em;
+    white-space:pre-wrap; word-break:break-word;
+    opacity:0; transition:opacity 1.4s ease;
+  }
+  .line.show { opacity:1; }
+  .line .cursor {
+    display:inline-block; width:.55em; height:1.05em;
+    background:#6b6b6b; vertical-align:-.15em; margin-left:2px;
+    animation:blink 1s steps(1) infinite;
+  }
+  @keyframes blink { 50%{opacity:0} }
+
+  .sys   { color:#8f8f8f; }
+  .inner { color:#6f6f6f; }
+  .inner::before { content:"——"; color:#555; }
+  .me    { color:#7d8a96; text-align:right; }
+  .them  { color:#a89f8d; }
+  .landlord { color:#8d8272; }
+  .red   { color:#7e1d1d; }
+  .pale  { color:#d8d8d8; }
+  .big   { font-size:22px; letter-spacing:.3em; }
+
+  /* 第二篇：启事体 */
+  .notice {
+    border:1px solid #2b241c; background:rgba(255,246,230,.02);
+    color:#9a8f7b; text-align:center;
+    padding:1.2em 1.4em; margin:2em 0;
+    font-size:15.5px; letter-spacing:.14em;
+  }
+  .notice::before { content:"启 事"; display:block; font-size:12px; letter-spacing:.7em; text-indent:.7em; color:#5c5344; margin-bottom:1em; }
+
+  /* 第三篇：值班记录体 */
+  .log {
+    color:#7d8577; font-size:15px; line-height:2.0; letter-spacing:.06em;
+    border-left:2px solid #232a22; padding-left:1em; margin:1.8em 0;
+  }
+
+  /* 第四篇：通话记录体 */
+  .call {
+    color:#87919d; font-size:15.5px; letter-spacing:.08em;
+  }
+  .call .ts { color:#4a525c; font-size:12.5px; letter-spacing:.2em; display:block; margin-bottom:.2em; }
+
+  .tag { display:block; font-size:12px; letter-spacing:.4em; color:#4a4a4a; margin-bottom:.4em; }
+
+  /* typing indicator */
+  #typing {
+    display:none; color:#5a5348; font-size:13px; letter-spacing:.3em;
+    margin:0 0 1.6em 0;
+  }
+  #typing .dot { animation:tdot 1.4s infinite; display:inline-block; }
+  #typing .dot:nth-child(2){animation-delay:.2s}
+  #typing .dot:nth-child(3){animation-delay:.4s}
+  @keyframes tdot { 0%,60%,100%{opacity:.15} 30%{opacity:1} }
+
+  /* choices */
+  #choices { margin-top:3.2em; display:none; }
+  .choice {
+    display:block; width:100%; text-align:left;
+    background:none; border:1px solid #2a2a2a; color:#8a8a8a;
+    font-family:inherit; font-size:15px; letter-spacing:.12em; line-height:1.9;
+    padding:.9em 1.2em; margin:0 0 1em 0; cursor:pointer;
+    transition: border-color .5s, color .5s, background .5s;
+  }
+  .choice:hover { border-color:#5a4a3a; color:#b8ab97; background:rgba(255,255,255,.02); }
+
+  /* screens */
+  .screen {
+    position:fixed; inset:0; z-index:50;
+    background:#050505; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; text-align:center;
+    padding:0 32px;
+  }
+  .screen h1 {
+    font-weight:normal; font-size:34px; letter-spacing:.9em; text-indent:.9em;
+    color:#b5b5b5; margin-bottom:2.2em;
+  }
+  .screen p { font-size:14px; line-height:2.4; letter-spacing:.15em; color:#666; max-width:440px; }
+  .screen .warn { margin-top:2.6em; font-size:12px; color:#3d3d3d; letter-spacing:.25em; line-height:2.2; }
+
+  #nameInput {
+    margin-top:2.6em; background:none; border:none; border-bottom:1px solid #333;
+    color:#b5b5b5; font-family:inherit; font-size:18px; letter-spacing:.3em;
+    text-align:center; padding:.4em .8em; width:220px; outline:none;
+  }
+  #nameInput:focus { border-bottom-color:#5a4a3a; }
+
+  .btn {
+    margin-top:3em; background:none; border:1px solid #2e2e2e; color:#8a8a8a;
+    font-family:inherit; font-size:14px; letter-spacing:.5em; text-indent:.5em;
+    padding:1em 2.6em; cursor:pointer; transition:all .6s;
+  }
+  .btn:hover { border-color:#5a4a3a; color:#c8bb9f; }
+
+  /* ---- 目录 ---- */
+  #menuScreen { justify-content:flex-start; padding-top:11vh; overflow-y:auto; scrollbar-width:none; }
+  #menuScreen::-webkit-scrollbar { display:none; }
+  .book-head { margin-bottom:1em; }
+  .book-head h1 { font-size:30px; margin-bottom:.6em; }
+  .book-head .sub { font-size:12px; letter-spacing:.6em; text-indent:.6em; color:#4a4a4a; }
+  #bookNote { margin-top:2.2em; font-size:13px; color:#5a5044; letter-spacing:.15em; line-height:2.2; min-height:2.2em; }
+
+  .toc { width:min(520px,100%); margin-top:4vh; padding-bottom:14vh; }
+  .toc-item {
+    text-align:left; border-bottom:1px solid #1b1b1b;
+    padding:1.5em .4em 1.4em; cursor:pointer;
+    transition:background .5s, opacity 1.2s;
+  }
+  .toc-item:hover { background:rgba(255,255,255,.015); }
+  .toc-item .no { font-size:11.5px; letter-spacing:.4em; color:#454545; }
+  .toc-item .name { font-size:20px; letter-spacing:.45em; color:#a5a5a5; margin:.35em 0 .3em; }
+  .toc-item .desc { font-size:12.5px; letter-spacing:.12em; color:#525252; line-height:1.9; }
+  .toc-item.read .name { color:#6b6b6b; }
+  .toc-item.read .name::after { content:"已读"; font-size:11px; letter-spacing:.3em; color:#383838; margin-left:1em; vertical-align:.15em; }
+  .toc-item.unfinished .name { color:#857a72; }
+  .toc-item.unfinished .name::after { content:"未读完"; font-size:11px; letter-spacing:.3em; color:#5a3a3a; margin-left:1em; vertical-align:.15em; }
+  .toc-item.hidden-item { opacity:0; pointer-events:none; }
+  .toc-item.new-item { animation:itemGlitch 2.2s steps(2) 2; }
+  .toc-item.new-item .name { color:#a89f8d; }
+  .toc-item.dead { pointer-events:none; }
+  .toc-item.dead .name { color:#4a4442; }
+  @keyframes itemGlitch {
+    0%{opacity:0} 20%{opacity:.8} 30%{opacity:.15} 45%{opacity:.9}
+    55%{opacity:.2} 70%{opacity:1} 100%{opacity:1}
+  }
+
+  /* flash */
+  #flash {
+    position:fixed; inset:0; z-index:35; pointer-events:none;
+    background:transparent; opacity:0;
+  }
+
+  @keyframes flickerAnim {
+    0%,100%{opacity:1} 8%{opacity:.55} 12%{opacity:.95}
+    30%{opacity:.4} 36%{opacity:1} 58%{opacity:.7} 64%{opacity:1}
+  }
+  .flickering #vignette { animation:flickerAnim 2.6s linear 1; }
+
+  @keyframes lineShake {
+    0%,100%{transform:translateX(0)} 25%{transform:translateX(-2px)}
+    50%{transform:translateX(2px)} 75%{transform:translateX(-1px)}
+  }
+  .line.shaky { animation:lineShake .28s linear 3; }
+
+  /* blackout */
+  #blackout {
+    position:fixed; inset:0; z-index:45; background:#000;
+    opacity:0; pointer-events:none; transition:opacity 1.2s ease;
+    display:flex; align-items:center; justify-content:center;
+  }
+  #blackout.on { opacity:1; }
+  #blackout .btext {
+    color:#cfcfcf; font-size:19px; letter-spacing:.5em; text-indent:.5em;
+    opacity:0; transition:opacity 2s ease;
+  }
+  #blackout .btext.show { opacity:1; }
+
+  #mute, #aboutBtn {
+    position:fixed; top:18px; right:20px; z-index:60;
+    background:none; border:none; color:#3a3a3a; font-family:inherit;
+    font-size:12px; letter-spacing:.3em; cursor:pointer;
+  }
+  #mute:hover, #aboutBtn:hover { color:#777; }
+
+  #settingsBtn, #coverSettings {
+    position:fixed; top:18px; left:20px; z-index:60;
+    background:none; border:none; color:#3a3a3a; font-family:inherit;
+    font-size:12px; letter-spacing:.3em; cursor:pointer; display:none;
+  }
+  #settingsBtn:hover, #coverSettings:hover { color:#777; }
+
+  /* ---- 设置 / 玩法 / 退出确认 面板 ---- */
+  .panel-mask {
+    position:fixed; inset:0; z-index:70; background:rgba(0,0,0,.72);
+    display:flex; align-items:center; justify-content:center;
+    opacity:0; pointer-events:none; transition:opacity .6s;
+  }
+  .panel-mask.on { opacity:1; pointer-events:auto; }
+  .panel {
+    width:min(400px, 88vw); border:1px solid #242424; background:#0a0a0a;
+    padding:2.4em 2em 1.6em; text-align:center;
+  }
+  .panel h2 {
+    font-weight:normal; font-size:15px; letter-spacing:.7em; text-indent:.7em;
+    color:#8a8a8a; margin-bottom:2em;
+  }
+  .panel .pbtn {
+    display:block; width:100%; margin:0 0 .9em;
+    background:none; border:1px solid #262626; color:#8a8a8a;
+    font-family:inherit; font-size:13.5px; letter-spacing:.35em; text-indent:.35em;
+    padding:.95em 0; cursor:pointer; transition:all .5s;
+  }
+  .panel .pbtn:hover { border-color:#5a4a3a; color:#c8bb9f; }
+  .panel .pbtn.danger:hover { border-color:#5a2a2a; color:#b87d7d; }
+  #xiaoyuLine, #quitLine {
+    margin-top:1.8em; font-size:12.5px; line-height:2.2; letter-spacing:.12em;
+    color:#5d6b78; min-height:2.2em;
+  }
+  #quitLine { margin-top:0; margin-bottom:1.6em; color:#7d6a6a; font-size:13.5px; }
+  .panel .help-body {
+    text-align:left; font-size:13.5px; line-height:2.3; letter-spacing:.1em;
+    color:#7d8692; max-height:56vh; overflow-y:auto; scrollbar-width:none;
+  }
+  .panel .help-body::-webkit-scrollbar { display:none; }
+  .panel .help-body p { margin-bottom:1.1em; }
+  .panel .help-body .xy-t { color:#9aa7b5; }
+  .panel .help-body .rule { color:#7e4a4a; }
+
+  /* ---- 崩坏特效（重置游戏） ---- */
+  #chaos {
+    position:fixed; inset:0; z-index:65; pointer-events:none;
+    overflow:hidden; display:none;
+  }
+  #chaos span {
+    position:absolute; color:#7e1d1d; font-size:20px; opacity:.9;
+    animation:chaosFall linear forwards;
+  }
+  @keyframes chaosFall {
+    0%{transform:translateY(-6vh); opacity:0}
+    10%{opacity:.95}
+    100%{transform:translateY(106vh); opacity:.1}
+  }
+  /* RGB 色差分离 + 抖动 */
+  body.breaking #stage, body.breaking .toc, body.breaking .panel, body.breaking .book-head {
+    animation:rgbJit .16s steps(2) infinite;
+  }
+  @keyframes rgbJit {
+    0%  { text-shadow:-2px 0 rgba(255,30,30,.55), 2px 0 rgba(30,180,255,.55); transform:translate(0,0); }
+    33% { text-shadow:2px 0 rgba(255,30,30,.55), -2px 0 rgba(30,180,255,.55); transform:translate(-2px,1px); }
+    66% { text-shadow:-3px 0 rgba(255,30,30,.6), 3px 0 rgba(30,180,255,.6); transform:translate(2px,-1px); }
+    100%{ text-shadow:-2px 0 rgba(255,30,30,.55), 2px 0 rgba(30,180,255,.55); transform:translate(0,0); }
+  }
+  /* 扫描线抖动 */
+  body.breaking::after {
+    content:""; position:fixed; inset:0; z-index:64; pointer-events:none;
+    background:repeating-linear-gradient(0deg, rgba(255,255,255,.028) 0 1px, transparent 1px 3px);
+    animation:scanJit .22s steps(3) infinite;
+  }
+  @keyframes scanJit {
+    0%{transform:translateY(0)} 40%{transform:translateY(3px)}
+    70%{transform:translateY(-4px)} 100%{transform:translateY(0)}
+  }
+
+  /* ---- 小雨气泡 ---- */
+  #xyToast {
+    position:fixed; bottom:6vh; left:50%; transform:translateX(-50%);
+    z-index:80; max-width:82vw; text-align:center;
+    color:#6d7a86; font-size:13px; letter-spacing:.12em; line-height:1.9;
+    background:rgba(5,5,5,.88); border:1px solid #232a30;
+    padding:.8em 1.6em; opacity:0; pointer-events:none; transition:opacity .5s;
+  }
+  #xyToast.on { opacity:1; }
+
+  /* ---- 墙上留言 ---- */
+  #noteText {
+    width:100%; height:104px; background:#070707; border:1px solid #262626;
+    color:#a5a5a5; font-family:inherit; font-size:14px; letter-spacing:.08em;
+    line-height:1.9; padding:.8em; outline:none; resize:none;
+  }
+  #noteText:focus { border-color:#3d4a55; }
+  #noteReply { margin-top:1.4em; min-height:2.2em; font-size:12.5px; color:#5d6b78; line-height:2.2; }
+  #noteList { margin-top:1em; font-size:11.5px; color:#414c56; line-height:2.1; max-height:92px; overflow-y:auto; scrollbar-width:none; }
+  #noteList::-webkit-scrollbar { display:none; }
+
+  /* ---- 白底黑字（读完第五篇后的目录） ---- */
+  body.inverted { background:#e9e6de; }
+  body.inverted #menuScreen { background:#e9e6de; }
+  body.inverted .book-head h1 { color:#1c1c1c; }
+  body.inverted .book-head .sub { color:#8a8578; }
+  body.inverted #bookNote { color:#6b5a4a; }
+  body.inverted .toc-item { border-bottom-color:#cfcabf; }
+  body.inverted .toc-item:hover { background:rgba(0,0,0,.03); }
+  body.inverted .toc-item .no { color:#9a948a; }
+  body.inverted .toc-item .name { color:#2a2a2a; }
+  body.inverted .toc-item .desc { color:#7a756c; }
+  body.inverted .toc-item.read .name { color:#8a857c; }
+  body.inverted .toc-item.read .name::after { color:#b0aa9e; }
+  body.inverted .toc-item.unfinished .name { color:#6b4a4a; }
+  body.inverted .toc-item.new-item .name { color:#4a3f36; }
+  body.inverted .toc-item.dead .name { color:#7a6f6b; }
+  body.inverted #vignette { background:radial-gradient(ellipse at center, transparent 52%, rgba(120,110,95,.30) 100%); }
+  body.inverted #grain { opacity:.07; }
+  body.inverted #settingsBtn, body.inverted #mute,
+  body.inverted #coverSettings, body.inverted #aboutBtn { color:#9a948a; }
+
+  /* ---- 主页面背景词雨（温和版） ---- */
+  #bgRain {
+    position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:0;
+  }
+  #bgRain span {
+    position:absolute; top:-6%;
+    color:#fff; letter-spacing:.35em; white-space:nowrap;
+    animation:rainFall linear forwards;
+  }
+  @keyframes rainFall {
+    0%{transform:translateY(0); opacity:0}
+    12%{opacity:var(--o,.09)}
+    85%{opacity:var(--o,.09)}
+    100%{transform:translateY(118vh); opacity:0}
+  }
+  #startScreen > *:not(#bgRain) { position:relative; z-index:1; }
+
+  /* 称呼互动回应 */
+  #nameReact {
+    margin-top:1.6em; font-size:13px; letter-spacing:.15em; line-height:2.2;
+    color:#5d6b78; min-height:2.2em; max-width:420px;
+  }
+
+  /* ---- 颜色反转的渐变过渡 ---- */
+  body, .screen, .panel, .toc-item, .toc-item .name, .toc-item .desc, .toc-item .no,
+  .book-head h1, .book-head .sub, #bookNote, .pbtn, .panel h2,
+  #nameInput, .btn, .screen p, .warn, #xyToast, #noteText, .panel .help-body {
+    transition: background-color 2.8s ease, color 2.8s ease, border-color 2.8s ease;
+  }
+
+  /* ---- 反转扩展到封面 / 面板 / 气泡等 ---- */
+  body.inverted #startScreen, body.inverted #endScreen { background:#e9e6de; }
+  body.inverted .screen h1 { color:#1c1c1c; }
+  body.inverted .screen p { color:#5a554c; }
+  body.inverted .screen .warn { color:#a39c8e; }
+  body.inverted #nameInput { color:#2a2a2a; border-bottom-color:#a39c8e; }
+  body.inverted .btn { color:#4a453c; border-color:#b5aea0; }
+  body.inverted .btn:hover { border-color:#6b5a4a; color:#2a2018; }
+  body.inverted .panel { background:#f2efe8; border-color:#cfcabf; }
+  body.inverted .panel h2 { color:#3a352c; }
+  body.inverted .pbtn { border-color:#c5beb2; color:#4a453c; }
+  body.inverted .pbtn:hover { border-color:#6b5a4a; color:#2a2018; background:rgba(0,0,0,.03); }
+  body.inverted .pbtn.danger:hover { border-color:#8a4a4a; color:#7a3a3a; }
+  body.inverted #xiaoyuLine { color:#7a6f60; }
+  body.inverted #quitLine { color:#6b4a4a; }
+  body.inverted .panel .help-body { color:#4a463d; }
+  body.inverted .panel .help-body .xy-t { color:#3d3428; }
+  body.inverted .panel .help-body .rule { color:#8a4a4a; }
+  body.inverted #noteText { background:#fbf9f4; border-color:#c5beb2; color:#2a2a2a; }
+  body.inverted #noteReply { color:#6b5a4a; }
+  body.inverted #noteList { color:#8a8274; }
+  body.inverted #xyToast { background:rgba(250,248,242,.92); color:#6b5a4a; border-color:#cfcabf; }
+  body.inverted #bgRain span { color:#2a2a2a; }
+  body.inverted .wallnote { display:none; }   /* 反转时纸条消失 */
+
+  /* ---- 目录墙上的便签纸条（拟真） ---- */
+  #wallNotes { position:absolute; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+  .wallnote {
+    position:absolute; width:148px; padding:1.6em 1em .95em;
+    font-size:11.5px; line-height:1.9; letter-spacing:.05em;
+    color:#463d2c;
+    background:linear-gradient(175deg, #efe3b4 0%, #e7d9a4 62%, #dcc99b 100%);
+    box-shadow:2px 4px 12px rgba(0,0,0,.6);
+    word-break:break-all; cursor:pointer; pointer-events:auto;
+    opacity:var(--no,.8);
+    transform:rotate(var(--nr,0deg));
+  }
+  .wallnote::before {          /* 胶带 */
+    content:""; position:absolute; top:-9px; left:50%;
+    transform:translateX(-50%) rotate(-2deg);
+    width:62px; height:18px;
+    background:rgba(238,238,224,.30);
+    border-left:1px dashed rgba(255,255,255,.28);
+    border-right:1px dashed rgba(255,255,255,.28);
+  }
+  .wallnote::after {           /* 折角 */
+    content:""; position:absolute; bottom:0; right:0; width:0; height:0;
+    border-bottom:13px solid rgba(0,0,0,.30);
+    border-left:13px solid transparent;
+  }
+  .wallnote:hover { filter:brightness(1.07); }
+  .wallnote.note-in { animation:noteIn .85s cubic-bezier(.2,1.35,.4,1) both; }
+  @keyframes noteIn {
+    0%{opacity:0; transform:scale(.55) rotate(0deg) translateY(-26px)}
+    100%{opacity:var(--no,.8); transform:scale(1) rotate(var(--nr,0deg)) translateY(0)}
+  }
+  .wallnote.torn { animation:tearOff .75s ease-in forwards; }
+  @keyframes tearOff {
+    0%{opacity:1}
+    28%{transform:rotate(var(--nr,0deg)) translate(5px,3px) scale(1.02)}
+    100%{opacity:0; transform:rotate(calc(var(--nr,0deg) + 26deg)) translateY(64vh) scale(.93)}
+  }
+  #menuScreen .book-head, #menuScreen #bookNote, #menuScreen .toc { position:relative; z-index:1; }
+
+  /* ---- 舞台与选项的淡出 ---- */
+  #flow { transition:opacity .95s ease; }
+  #choices { transition:opacity .7s ease; }
+
+  /* ---- 章节题签 ---- */
+  .chapterTitle {
+    text-align:center; color:#6f6f6f !important;
+    font-size:13px !important; letter-spacing:.8em; text-indent:.8em;
+    margin:1em 0 4em;
+  }
+  body.inverted .chapterTitle { color:#8a8375 !important; }
+
+  /* ---- 崩塌结局（只留一个按钮） ---- */
+  #collapseScreen {
+    position:fixed; inset:0; z-index:95; background:#000;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    opacity:0; pointer-events:none; transition:opacity 1.6s ease;
+    padding:0 32px; text-align:center;
+  }
+  #collapseScreen.on { opacity:1; pointer-events:auto; }
+  #collapseScreen .ct {
+    color:#b5b5b5; font-size:22px; letter-spacing:.6em; text-indent:.6em;
+    margin-bottom:1.6em; animation:rgbJit .16s steps(2) infinite;
+  }
+  #collapseScreen .cs { color:#4a4a4a; font-size:13px; letter-spacing:.2em; line-height:2.4; margin-bottom:3em; }
+
+  /* ---- 「放弃」徽标 ---- */
+  .toc-item.gaveup .name { color:#5a4a4a; }
+  .toc-item.gaveup .name::after { content:"放弃"; font-size:11px; letter-spacing:.3em; color:#6b3535; margin-left:1em; vertical-align:.15em; }
+  body.inverted .toc-item.gaveup .name { color:#8a5a5a; }
+  body.inverted .toc-item.gaveup .name::after { color:#a06a6a; }
+
+  /* ---- 重置后：封面从黑场浮现 ---- */
+  #bootFade {
+    position:fixed; inset:0; z-index:90; background:#000;
+    opacity:0; pointer-events:none; transition:opacity 2.4s ease;
+  }
+
+  .hidden { display:none !important; }
+
+  @keyframes tremble {
+    0%{transform:translate(0,0)} 20%{transform:translate(-3px,2px)}
+    40%{transform:translate(2px,-3px)} 60%{transform:translate(-2px,-2px)}
+    80%{transform:translate(3px,2px)} 100%{transform:translate(0,0)}
+  }
+  .trembling #stage { animation:tremble .12s linear 10; }
+
+  #nameInput.locked { opacity:.45; cursor:not-allowed; }
+  #nameLock { font-size:11.5px; color:#454138; letter-spacing:.22em; margin:.9em 0 0; min-height:1.6em; line-height:1.8; }
+  body.inverted #nameLock { color:#8a857c; }
+
+  /* ---- 互动层（蜡烛 / 抄写 / 刮开） ---- */
+  #candleLayer, #writeLayer, #scratchLayer {
+    position:fixed; inset:0; z-index:55; background:rgba(3,3,4,.93);
+    display:flex; align-items:center; justify-content:center;
+    animation:ixFade .5s ease both;
+  }
+  @keyframes ixFade { from{opacity:0} to{opacity:1} }
+  #candleLayer.done, #writeLayer.done, #scratchLayer.done { opacity:0; transition:opacity .8s; }
+  #candleLayer.failed, #writeLayer.failed { animation:ixShake .5s; }
+  @keyframes ixShake { 0%,100%{transform:translate(0)} 25%{transform:translate(-6px,3px)} 50%{transform:translate(5px,-4px)} 75%{transform:translate(-3px,-2px)} }
+  .cl-tip, .sc-tip {
+    position:absolute; top:8vh; left:0; right:0; text-align:center;
+    color:#8a8580; font-size:15px; letter-spacing:.3em; line-height:2.2; pointer-events:none;
+  }
+  .cl-timer { position:absolute; top:0; left:0; right:0; height:3px; background:#6b1111; transform-origin:left center; }
+  .candle {
+    position:absolute; width:16px; height:34px; cursor:pointer;
+    transform:translate(-50%,-50%); border-bottom:3px solid #2a2723;
+    animation:cIn .6s ease both;
+  }
+  @keyframes cIn { from{opacity:0; transform:translate(-50%,-38%)} to{opacity:1; transform:translate(-50%,-50%)} }
+  .candle::before { content:""; position:absolute; left:50%; top:8px; width:2px; height:8px; background:#3a3630; transform:translateX(-50%); }
+  .candle::after { content:""; position:absolute; left:50%; top:16px; width:10px; height:18px;
+    background:linear-gradient(180deg,#4a453c,#312d27); transform:translateX(-50%); border-radius:2px; }
+  .candle .flame {
+    position:absolute; left:50%; top:-13px; width:10px; height:17px; transform:translateX(-50%);
+    background:radial-gradient(ellipse at 50% 75%, #fff3c0 0%, #f2b14a 45%, rgba(190,80,20,0) 75%);
+    border-radius:50% 50% 45% 45% / 60% 60% 40% 40%;
+    animation:fl .16s infinite alternate ease-in-out;
+  }
+  @keyframes fl { from{transform:translateX(-50%) scale(1,1)} to{transform:translateX(-54%) scale(.9,1.14) rotate(-3deg)} }
+  .candle.lit { box-shadow:0 0 64px 20px rgba(220,150,60,.15); border-radius:50%; }
+
+  #writeLayer .wl-paper {
+    width:min(86vw,460px); background:#141210; border:1px solid #2e2a24;
+    padding:36px 32px 32px; box-shadow:0 30px 80px rgba(0,0,0,.7);
+  }
+  .wl-head { color:#6f6a62; font-size:13px; letter-spacing:.25em; line-height:2.1; margin-bottom:1.6em; }
+  .wl-target { color:#b3aa9c; font-size:20px; letter-spacing:.2em; line-height:2.1; margin-bottom:.8em; }
+  .wl-count { color:#4e4a43; font-size:12px; letter-spacing:.3em; margin-bottom:1.8em; }
+  .wl-input {
+    width:100%; background:transparent; border:none; border-bottom:1px solid #3a352d;
+    color:#cfc6b8; font-size:18px; letter-spacing:.18em; padding:9px 2px; outline:none;
+    font-family:inherit; caret-color:#7a3a3a; box-sizing:border-box;
+  }
+  .wl-ok { margin-top:28px; }
+
+  #scratchLayer .sc-wrap { width:min(86vw,430px); }
+  .sc-poster { position:relative; background:#191612; border:1px solid #2e2a24; box-shadow:0 30px 80px rgba(0,0,0,.7); }
+  .sc-text { padding:46px 36px 60px; color:#a89f92; font-size:16.5px; letter-spacing:.22em; line-height:2.5; }
+  .sc-secret { position:absolute; bottom:14px; left:0; right:0; text-align:center;
+    color:#5a3a3a; font-size:12.5px; letter-spacing:.3em; }
+  .sc-canvas { position:absolute; inset:0; width:100%; height:100%; cursor:crosshair; touch-action:none; }
+
+  @media (max-width:600px){
+    .line{font-size:16px} #stage{padding:6vh 22px 14vh}
+    .screen h1{font-size:26px}
+    .toc-item .name{font-size:18px}
+  }
+</style>
+</head>
+<body>
+
+<div id="grain"></div>
+<div id="vignette"></div>
+<button id="mute" class="hidden">[ 静音 ]</button>
+<button id="settingsBtn">[ 设置 ]</button>
+<button id="coverSettings" style="display:none">[ 设置 ]</button>
+<button id="aboutBtn" class="hidden">[ 关于 ]</button>
+
+<!-- 设置面板 -->
+<div class="panel-mask" id="settingsPanel">
+  <div class="panel">
+    <h2>设 置</h2>
+    <button class="pbtn" id="pmHelp">玩法介绍</button>
+    <button class="pbtn" id="pmNote">墙上留言</button>
+    <button class="pbtn" id="pmSound">声音：开</button>
+    <button class="pbtn" id="pmBack">返回目录</button>
+    <button class="pbtn" id="pmHome">回到封面</button>
+    <button class="pbtn danger" id="pmQuit">退出本章</button>
+    <button class="pbtn danger" id="pmReset">重置游戏</button>
+    <button class="pbtn" id="pmClose">继续阅读</button>
+    <p id="xiaoyuLine"></p>
+  </div>
+</div>
+
+<!-- 玩法介绍（小雨口吻） -->
+<div class="panel-mask" id="helpPanel">
+  <div class="panel">
+    <h2>玩 法 介 绍</h2>
+    <div class="help-body" id="helpBody">
+      <p class="xy-t">「你好呀。我叫小雨。这本书是妈妈写的，现在……现在归我管。」</p>
+      <p>「这本书有四篇故事。你点目录里的名字，就可以开始读。读过的篇目，不能再读第二遍。不是我小气。是它不给。」</p>
+      <p>「读的时候，字会自己跑出来。你不要催它。它知道你在等。」</p>
+      <p>「它有时候问你怎么办。你选一个就好。选什么，它都记一辈子。」</p>
+      <p>「它有时候，不问你。」</p>
+      <p>「停电的时候，蜡烛要你亲手点。墙上的启事，要你亲手刮。妈妈没写完的句子……会轮到你来写。」</p>
+      <p>「别怕，照着做就好。做错了，也有做错的读法。嘻嘻。」</p>
+      <p>「每一个结局，都是真的结局。你读完的、你放弃的、你逃走过的次数，它全都记账。最后一篇，会当着你的面，一笔一笔念给你听。」</p>
+      <p>「左上角那个「设置」，可以逃回目录。会被我看到的。四篇都逃掉的话，也会有……专门的读法。」</p>
+      <p>「留言可以贴在目录的墙上。我会回。只是我的回法，不一定写在墙上。」</p>
+      <p>「声音是我弄出来的。戴耳机。等你能听出来我从哪一边敲的——就晚了。」</p>
+      <p>「有些读者，专挑凌晨三点读这本书。我不知道为什么。我只知道，书知道。」</p>
+      <p>「对了。「重置」可以让一切从头来过。只是，它不记得「原谅」这回事。」</p>
+      <p class="rule">「最后一条规则：读的时候，不要回头。这条不是我定的。是它定的。」</p>
+    </div>
+    <button class="pbtn" id="helpClose" style="margin-top:2em">我 知 道 了</button>
+  </div>
+</div>
+
+<!-- 关于 -->
+<div class="panel-mask" id="aboutPanel">
+  <div class="panel">
+    <h2>关 于</h2>
+    <div class="help-body">
+      <p>《建宁里7号 · 故事集》</p>
+      <p>制作者 · BigGrapeDog</p>
+      <p class="xy-t">「这本书，是他装订的。可是住在里面的我们，不是他写的。……大概，不是。」</p>
+    </div>
+    <button class="pbtn" id="aboutClose" style="margin-top:2em">合 上</button>
+  </div>
+</div>
+
+<!-- 退出本章确认 -->
+<div class="panel-mask" id="quitPanel">
+  <div class="panel">
+    <h2>离 开 这 一 章 ？</h2>
+    <p id="quitLine"></p>
+    <button class="pbtn danger" id="quitYes">真的退出</button>
+    <button class="pbtn" id="quitNo">继续读下去</button>
+  </div>
+</div>
+
+<!-- 墙上留言 -->
+<div class="panel-mask" id="notePanel">
+  <div class="panel">
+    <h2>墙 上 留 言</h2>
+    <p style="font-size:12.5px; color:#5d6b78; line-height:2.2; margin-bottom:1.4em">「写在下面。它会贴在目录的墙上，我会看的。」</p>
+    <textarea id="noteText" maxlength="120" placeholder="（留一张便签给小雨……）"></textarea>
+    <button class="pbtn" id="noteSend" style="margin-top:1.2em">贴在墙上</button>
+    <button class="pbtn" id="noteClose">回去</button>
+    <p id="noteReply"></p>
+    <div id="noteList"></div>
+  </div>
+</div>
+
+<!-- 重置游戏（崩坏确认） -->
+<div class="panel-mask" id="resetPanel">
+  <div class="panel">
+    <h2 id="resetTitle">重 置 游 戏 ？</h2>
+    <p id="resetLine" style="font-size:13.5px; color:#7d6a6a; line-height:2.2; margin-bottom:1.6em"></p>
+    <button class="pbtn danger" id="resetYes"></button>
+    <button class="pbtn" id="resetNo"></button>
+  </div>
+</div>
+
+<div id="stage">
+  <div id="flow"></div>
+  <div id="typing"><span class="tag">对方</span>正在输入<span class="dot">。</span><span class="dot">。</span><span class="dot">。</span></div>
+  <div id="choices"></div>
+</div>
+
+<div id="flash"></div>
+<div id="blackout"><span class="btext"></span></div>
+<div id="chaos"></div>
+<div id="xyToast"></div>
+<div id="bootFade"></div>
+
+<!-- 崩塌结局 -->
+<div id="collapseScreen">
+  <div class="ct">书 架 塌 了</div>
+  <div class="cs" id="collapseSub">你忘掉它，太多次了。<br>它不允许第三次。</div>
+  <button class="btn" id="collapseBtn">重 新 翻 书</button>
+</div>
+
+<!-- 开始画面 -->
+<div class="screen" id="startScreen">
+  <div id="bgRain"></div>
+  <h1>建宁里7号</h1>
+  <p id="introText">一部故事集。四篇故事，互不相关。<br><br>开始之前，回答我一个问题——<br>你希望我怎么称呼你？</p>
+  <input id="nameInput" maxlength="8" autocomplete="off" placeholder="（写下你的称呼）">
+  <p id="nameLock"></p>
+  <p id="nameReact"></p>
+  <button class="btn" id="startBtn">翻开这本书</button>
+  <button class="btn" id="startHelp" style="margin-top:1.2em; font-size:12px; padding:.9em 2em">玩法介绍</button>
+  <p class="warn">心理恐怖 · 文字游戏 · 建议独处时佩戴耳机<br>本故事集包含针对「你」的叙述。合上随时来得及。</p>
+</div>
+
+<!-- 目录 -->
+<div class="screen hidden" id="menuScreen">
+  <div id="wallNotes"></div>
+  <div class="book-head">
+    <h1>建宁里7号</h1>
+    <div class="sub">故 事 集</div>
+  </div>
+  <p id="bookNote"></p>
+  <div class="toc" id="toc"></div>
+</div>
+
+<!-- 结局画面 -->
+<div class="screen hidden" id="endScreen">
+  <p id="endNote" style="margin-bottom:3em"></p>
+  <h1 id="endTitle" style="font-size:24px; letter-spacing:.5em; text-indent:.5em"></h1>
+  <p id="endSub" style="margin-top:2em; font-size:13px; color:#4a4a4a"></p>
+  <button class="btn" id="backBtn">回到目录</button>
+</div>
+
+<script>
+/* ============================================================
+   建宁里7号 · 故事集
+   ============================================================ */
+
+const $ = s => document.querySelector(s);
+const flow = $('#flow'), choicesBox = $('#choices'), typingEl = $('#typing');
+const stage = $('#stage');
+
+let playerName = '你';
+let muted = false;
+let readT0 = Date.now();
+
+/* ---------------- 声音 ---------------- */
+let AC = null, droneNodes = null;
+
+function initAudio() {
+  if (AC) return;
+  AC = new (window.AudioContext || window.webkitAudioContext)();
+  const g = AC.createGain(); g.gain.value = 0.0; g.connect(AC.destination);
+  const o1 = AC.createOscillator(); o1.type='sine'; o1.frequency.value = 48;
+  const o2 = AC.createOscillator(); o2.type='sine'; o2.frequency.value = 48.7;
+  const og = AC.createGain(); og.gain.value = .5;
+  o1.connect(og); o2.connect(og); og.connect(g);
+  const buf = AC.createBuffer(1, AC.sampleRate*2, AC.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i=0;i<d.length;i++) d[i] = (Math.random()*2-1)*0.5;
+  const noise = AC.createBufferSource(); noise.buffer = buf; noise.loop = true;
+  const nf = AC.createBiquadFilter(); nf.type='lowpass'; nf.frequency.value = 160;
+  const ng = AC.createGain(); ng.gain.value = .12;
+  noise.connect(nf); nf.connect(ng); ng.connect(g);
+  o1.start(); o2.start(); noise.start();
+  g.gain.linearRampToValueAtTime(muted?0:0.045, AC.currentTime + 4);
+  droneNodes = { g, o1, o2, noise };
+}
+
+function setMute(m) {
+  muted = m;
+  $('#mute').textContent = m ? '[ 已静音 ]' : '[ 静音 ]';
+  if (droneNodes) droneNodes.g.gain.linearRampToValueAtTime(m?0:0.045, AC.currentTime + .5);
+}
+
+function knock() {
+  if (!AC || muted) return;
+  const t = AC.currentTime, len = 0.09;
+  const b = AC.createBuffer(1, AC.sampleRate*len, AC.sampleRate);
+  const ch = b.getChannelData(0);
+  for (let i=0;i<ch.length;i++) ch[i] = (Math.random()*2-1) * Math.pow(1-i/ch.length, 2.2);
+  const src = AC.createBufferSource(); src.buffer = b;
+  const bp = AC.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value = 300; bp.Q.value = 1.2;
+  const g = AC.createGain(); g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.001, t+len);
+  src.connect(bp); bp.connect(g); g.connect(AC.destination); src.start(t);
+  const o = AC.createOscillator(); o.type='sine'; o.frequency.setValueAtTime(110, t);
+  o.frequency.exponentialRampToValueAtTime(55, t+0.25);
+  const og = AC.createGain(); og.gain.setValueAtTime(0.5, t); og.gain.exponentialRampToValueAtTime(0.001, t+0.3);
+  o.connect(og); og.connect(AC.destination); o.start(t); o.stop(t+0.32);
+}
+
+function buzz() {
+  if (!AC || muted) return;
+  for (let k = 0; k < 2; k++) {
+    const t = AC.currentTime + k * 0.28;
+    const o = AC.createOscillator(); o.type='square'; o.frequency.value = 155;
+    const lp = AC.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value = 400;
+    const g = AC.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.28, t+0.02);
+    g.gain.linearRampToValueAtTime(0, t+0.16);
+    o.connect(lp); lp.connect(g); g.connect(AC.destination);
+    o.start(t); o.stop(t+0.18);
+  }
+}
+
+/* ---- 界面点击确认音 ---- */
+function uiTick(deep) {
+  if (!AC || muted) return;
+  const t = AC.currentTime, len = deep ? 0.11 : 0.055;
+  const b = AC.createBuffer(1, Math.floor(AC.sampleRate*len), AC.sampleRate);
+  const ch = b.getChannelData(0);
+  for (let i=0;i<ch.length;i++) ch[i] = (Math.random()*2-1) * Math.pow(1-i/ch.length, 3);
+  const src = AC.createBufferSource(); src.buffer = b;
+  const bp = AC.createBiquadFilter(); bp.type='bandpass';
+  bp.frequency.value = deep ? 240 : 950; bp.Q.value = deep ? 1.3 : 2.4;
+  const g = AC.createGain();
+  g.gain.setValueAtTime(deep ? 0.26 : 0.1, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t+len);
+  src.connect(bp); bp.connect(g); g.connect(AC.destination); src.start(t);
+  if (deep) {                                            // 确认音：低一点，像合上一页书
+    const o = AC.createOscillator(); o.type='sine';
+    o.frequency.setValueAtTime(150, t);
+    o.frequency.exponentialRampToValueAtTime(72, t+0.16);
+    const og = AC.createGain();
+    og.gain.setValueAtTime(0.1, t);
+    og.gain.exponentialRampToValueAtTime(0.001, t+0.19);
+    o.connect(og); og.connect(AC.destination); o.start(t); o.stop(t+0.2);
+  }
+}
+
+function paperTear() {
+  if (!AC || muted) return;
+  const t = AC.currentTime, dur = 0.28;
+  const b = AC.createBuffer(1, Math.floor(AC.sampleRate*dur), AC.sampleRate);
+  const ch = b.getChannelData(0);
+  for (let i=0;i<ch.length;i++) {
+    const p = i/ch.length;
+    const jag = (Math.random() < 0.12 ? 1.6 : 1);        // 撕裂的锯齿感
+    ch[i] = (Math.random()*2-1) * Math.pow(1-p, 1.4) * jag * (0.35 + 0.65*Math.abs(Math.sin(p*26)));
+  }
+  const src = AC.createBufferSource(); src.buffer = b;
+  const bp = AC.createBiquadFilter(); bp.type='bandpass';
+  bp.frequency.setValueAtTime(1600, t);
+  bp.frequency.exponentialRampToValueAtTime(500, t+dur);
+  bp.Q.value = 0.9;
+  const g = AC.createGain(); g.gain.value = 0.28;
+  src.connect(bp); bp.connect(g); g.connect(AC.destination); src.start(t);
+}
+
+function dragSound() {
+  if (!AC || muted) return;
+  const t = AC.currentTime, dur = 2.0;
+  const b = AC.createBuffer(1, AC.sampleRate*dur, AC.sampleRate);
+  const ch = b.getChannelData(0);
+  let v = 0;
+  for (let i=0;i<ch.length;i++){
+    v = v*0.94 + (Math.random()*2-1)*0.06;
+    ch[i] = v * 8 * Math.sin(Math.PI * i/ch.length);
+  }
+  const src = AC.createBufferSource(); src.buffer = b;
+  const lp = AC.createBiquadFilter(); lp.type='lowpass';
+  lp.frequency.setValueAtTime(320, t);
+  lp.frequency.linearRampToValueAtTime(120, t+dur);
+  const g = AC.createGain(); g.gain.value = 0.5;
+  src.connect(lp); lp.connect(g); g.connect(AC.destination); src.start(t);
+  const o = AC.createOscillator(); o.type='sawtooth';
+  o.frequency.setValueAtTime(68, t);
+  o.frequency.linearRampToValueAtTime(52, t+dur);
+  const og = AC.createGain();
+  og.gain.setValueAtTime(0, t);
+  og.gain.linearRampToValueAtTime(0.06, t+dur*0.3);
+  og.gain.linearRampToValueAtTime(0, t+dur);
+  o.connect(og); og.connect(AC.destination); o.start(t); o.stop(t+dur);
+}
+
+function creak() {
+  if (!AC || muted) return;
+  const t = AC.currentTime, dur = 1.6;
+  const o = AC.createOscillator(); o.type='sawtooth';
+  o.frequency.setValueAtTime(240, t);
+  o.frequency.linearRampToValueAtTime(90, t+dur);
+  const lfo = AC.createOscillator(); lfo.frequency.value = 11;
+  const lg = AC.createGain(); lg.gain.value = 35;
+  lfo.connect(lg); lg.connect(o.frequency);
+  const bp = AC.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value = 500; bp.Q.value = 2.5;
+  const g = AC.createGain();
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(0.11, t+0.25);
+  g.gain.setValueAtTime(0.11, t+dur-0.5);
+  g.gain.linearRampToValueAtTime(0, t+dur);
+  o.connect(bp); bp.connect(g); g.connect(AC.destination);
+  o.start(t); lfo.start(t); o.stop(t+dur); lfo.stop(t+dur);
+}
+
+function phoneRing(long_) {
+  // 老式座机铃声（第四篇用）
+  if (!AC || muted) return;
+  const t0 = AC.currentTime;
+  const rings = long_ ? 4 : 2;
+  for (let k = 0; k < rings; k++) {
+    const t = t0 + k * 1.6;
+    const o = AC.createOscillator(); o.type='sine'; o.frequency.value = 1150;
+    const o2 = AC.createOscillator(); o2.type='sine'; o2.frequency.value = 1450;
+    const tr = AC.createOscillator(); tr.type='square'; tr.frequency.value = 22;
+    const tg = AC.createGain(); tg.gain.value = 0.5;
+    tr.connect(tg);
+    const g = AC.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.10, t+0.03);
+    g.gain.setValueAtTime(0.10, t+0.85);
+    g.gain.linearRampToValueAtTime(0, t+0.9);
+    tg.connect(g.gain);
+    o.connect(g); o2.connect(g); g.connect(AC.destination);
+    o.start(t); o2.start(t); tr.start(t);
+    o.stop(t+0.92); o2.stop(t+0.92); tr.stop(t+0.92);
+  }
+}
+
+function droneSurge(sec) {
+  if (!droneNodes) return;
+  const t = AC.currentTime;
+  droneNodes.g.gain.cancelScheduledValues(t);
+  droneNodes.g.gain.linearRampToValueAtTime(muted?0:0.11, t + sec/2);
+  droneNodes.o2.frequency.linearRampToValueAtTime(52.5, t + sec);
+}
+
+function droneCalm() {
+  if (!droneNodes) return;
+  const t = AC.currentTime;
+  droneNodes.g.gain.linearRampToValueAtTime(muted?0:0.045, t + 3);
+  droneNodes.o2.frequency.linearRampToValueAtTime(48.7, t + 3);
+}
+
+/* ---------------- 效果 ---------------- */
+function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
+
+async function flashFx(color, ms) {
+  const f = $('#flash');
+  f.style.transition = 'none';
+  f.style.background = color || '#5a0f0f';
+  f.style.opacity = '1';
+  await sleep(30);
+  f.style.transition = 'opacity ' + (ms || 500) + 'ms ease-out';
+  f.style.opacity = '0';
+  await sleep(ms || 500);
+}
+
+function flickerFx() {
+  document.body.classList.add('flickering');
+  setTimeout(() => document.body.classList.remove('flickering'), 2700);
+}
+
+function fmtTime() {
+  const d = new Date();
+  return d.getHours() + ':' + String(d.getMinutes()).padStart(2,'0');
+}
+
+async function blackout(text, holdMs) {
+  const b = $('#blackout'), bt = b.querySelector('.btext');
+  bt.textContent = ''; bt.classList.remove('show');
+  b.classList.add('on');
+  await sleep(1400);
+  if (text) { bt.textContent = text; bt.classList.add('show'); await sleep(holdMs || 2600); }
+  else await sleep(holdMs || 2000);
+  bt.classList.remove('show');
+  await sleep(600);
+  b.classList.remove('on');
+  await sleep(1400);
+}
+
+function setTitleTemp(t, ms) {
+  const old = document.title;
+  document.title = t;
+  setTimeout(() => { document.title = old; }, ms);
+}
+
+function tremble() {
+  document.body.classList.add('trembling');
+  setTimeout(() => document.body.classList.remove('trembling'), 1300);
+}
+
+/* ---------------- 打字机 ---------------- */
+const GLITCH_CHARS = '▓▒░█▚▞◼◻屍門囗';
+
+/* 运行令牌：换篇/退出时作废旧输出，防止两篇文字交错 */
+let runToken = 0;
+
+async function typeLine(step, tk) {
+  const div = document.createElement('div');
+  div.className = 'line ' + (step.w || 'sys') + (step.cls ? ' ' + step.cls : '');
+  flow.appendChild(div);
+  // 旧行微微变暗，视线集中在新行上
+  flow.querySelectorAll('.line').forEach(el => { if (el !== div) el.style.opacity = '0.62'; });
+  await sleep(60);
+  div.classList.add('show');
+
+  if (step.ts) {
+    const ts = document.createElement('span');
+    ts.className = 'ts'; ts.textContent = step.ts;
+    div.appendChild(ts);
+  }
+
+  const text = step.t;
+  const cur = document.createElement('span'); cur.className = 'cursor';
+  div.appendChild(cur);
+
+  const baseSpeed = step.speed || (step.w==='them' ? 95 : step.w==='sys' ? 55 : 65);
+
+  // 重置次数越多，文字越容易乱码
+  const glitchP = (step.glitch ? 0.06 : 0) + Math.min(0.11, RESETS * 0.02);
+
+  for (let i = 0; i < text.length; i++) {
+    if (tk !== undefined && tk !== runToken) { cur.remove(); return; }  // 已被切换/退出作废
+    const ch = text[i];
+    if (glitchP > 0 && Math.random() < glitchP) {
+      cur.insertAdjacentText('beforebegin', GLITCH_CHARS[Math.floor(Math.random()*GLITCH_CHARS.length)]);
+      scrollDown();
+      await sleep(baseSpeed * 2.2);
+      div.childNodes[div.childNodes.length-2].textContent = ch;
+    } else {
+      cur.insertAdjacentText('beforebegin', ch);
+    }
+    scrollDown();
+    let d = baseSpeed * (0.6 + Math.random()*0.8);
+    if ('，。、；：'.includes(ch)) d += 380;
+    if ('——…'.includes(ch)) d += 500;
+    await sleep(d);
+  }
+  cur.remove();
+  await sleep(step.post !== undefined ? step.post : 620);
+}
+
+function scrollDown(){ stage.scrollTop = stage.scrollHeight; }
+
+const TYPING_WHO = ['对方', '对方', '对方', '它', '五楼', '501'];
+async function showTyping(ms, who) {
+  typingEl.querySelector('.tag').textContent = who || TYPING_WHO[Math.floor(Math.random()*TYPING_WHO.length)];
+  typingEl.style.display = 'block';
+  scrollDown();
+  await sleep(ms);
+  typingEl.style.display = 'none';
+}
+
+/* ---------------- 进度 ---------------- */
+let PROGRESS = {};
+try { PROGRESS = JSON.parse(localStorage.getItem('jn7_progress') || '{}'); } catch(e){}
+function saveProgress(){ try { localStorage.setItem('jn7_progress', JSON.stringify(PROGRESS)); } catch(e){} }
+const FOUR = ['huihua','zhaoling','shouye','yexian'];
+function isRead(id){ const v = PROGRESS[id]; return !!v && v !== 'quit' && v !== 'paused'; }
+function allFourRead(){ return FOUR.every(isRead); }
+function allFourResolved(){ return FOUR.every(id => isRead(id) || PROGRESS[id] === 'quit'); }
+function allFourQuit(){ return FOUR.every(id => PROGRESS[id] === 'quit'); }
+function finalDone(){ return !!(PROGRESS.final || PROGRESS.finalAngry); }
+/* 反转仅限"好好读完"的结局；崩塌结局保持黑暗 */
+function shouldInvert(){ return finalDone() && PROGRESS.final !== 'collapse' && PROGRESS.finalAngry !== 'collapse'; }
+
+/* ---- 元变量：重置 / 放弃 / 逃跑 计数 ---- */
+let RESETS = 0, QUITS = 0, PAUSES = 0;
+try {
+  RESETS = parseInt(localStorage.getItem('jn7_resets') || '0', 10) || 0;
+  QUITS  = parseInt(localStorage.getItem('jn7_quits')  || '0', 10) || 0;
+  PAUSES = parseInt(localStorage.getItem('jn7_pauses') || '0', 10) || 0;
+} catch(e){}
+function bump(key, val){ try { localStorage.setItem(key, String(val)); } catch(e){} }
+
+/* 条件句：根据玩家状态决定是否出现 */
+function readMins(){ return Math.max(1, Math.round((Date.now()-readT0)/60000)); }
+function condOk(c) {
+  const hour = new Date().getHours();
+  switch (c) {
+    case 'night':   return hour === 3;
+    case 'anon':    return playerName === '无名氏';
+    case 'named':   return playerName !== '无名氏';
+    case 'resets1': return RESETS >= 1;
+    case 'resets2': return RESETS >= 2;
+    case 'notes':   return (typeof NOTES !== 'undefined') && NOTES.length > 0;
+    case 'quits':   return QUITS > 0;
+    case 'pauses':  return PAUSES > 0;
+    case 'fast':    return readMins() <= 6;
+    case 'slow':    return readMins() >= 25;
+    default:        return true;
+  }
+}
+
+const S1_PHRASE = { look:'回头', nolook:'装作没听见', quiet:'没有去看它', dark:'向它借了火' };
+
+/* ---------------- 引擎 ---------------- */
+async function runSteps(steps, tk) {
+  for (const s of steps) {
+    if (tk !== undefined && tk !== runToken) return;  // 已作废
+    if (s.if && !condOk(s.if)) continue;              // 条件句：不满足则跳过
+    if (s.fx === 'collapse') { await collapseNow(); return; }
+    if (s.fx === 'blackout') await blackout(s.text, s.ms);
+    else if (s.fx === 'knock') { for (let i=0;i<(s.n||1);i++){ knock(); await sleep(700);} }
+    else if (s.fx === 'title') setTitleTemp(s.text, s.ms || 5000);
+    else if (s.fx === 'tremble') tremble();
+    else if (s.fx === 'surge') droneSurge(s.sec || 6);
+    else if (s.fx === 'calm') droneCalm();
+    else if (s.fx === 'typing') await showTyping(s.ms || 2600, s.who);
+    else if (s.fx === 'pause') await sleep(s.ms || 1200);
+    else if (s.fx === 'flash') await flashFx(s.color, s.ms);
+    else if (s.fx === 'flicker') flickerFx();
+    else if (s.fx === 'drag') { dragSound(); await sleep(s.ms || 1600); }
+    else if (s.fx === 'creak') { creak(); await sleep(s.ms || 1400); }
+    else if (s.fx === 'buzz') { buzz(); await sleep(700); }
+    else if (s.fx === 'ring') { phoneRing(s.long); await sleep(s.long ? 6600 : 3400); }
+    else if (s.fx === 'candles') { const ok = await playCandles(s.n || 5, s.sec || 12, tk); if (tk !== runToken) return; if (!ok) { runToken++; return go(s.fail); } }
+    else if (s.fx === 'copywrite') { const ok = await playCopywrite(s.target || '', s.rounds || 3, tk); if (tk !== runToken) return; if (!ok) { runToken++; return go(s.fail); } }
+    else if (s.fx === 'scratch') { await playScratch(tk); if (tk !== runToken) return; }
+    else {
+      let t = s.t;
+      if (t && t.includes('{name}')) t = t.split('{name}').join(playerName);
+      if (t && t.includes('{time}')) t = t.split('{time}').join(fmtTime());
+      if (t && t.includes('{mins}')) t = t.split('{mins}').join(String(Math.max(1, Math.round((Date.now()-readT0)/60000))));
+      if (t && t.includes('{s1}')) t = t.split('{s1}').join(S1_PHRASE[PROGRESS.huihua] || '继续读了下去');
+      if (t && t.includes('{readn}')) t = t.split('{readn}').join(String(FOUR.filter(isRead).length));
+      if (t && t.includes('{quitn}')) t = t.split('{quitn}').join(String(FOUR.filter(id => PROGRESS[id]==='quit').length));
+      if (t && t.includes('{pauses}')) t = t.split('{pauses}').join(String(PAUSES));
+      if (t && t.includes('{resets}')) t = t.split('{resets}').join(String(RESETS));
+      if (t && t.includes('{quits}')) t = t.split('{quits}').join(String(QUITS));
+      await typeLine({...s, t}, tk);
+      if (s.shaky) flow.lastElementChild.classList.add('shaky');
+    }
+  }
+}
+
+/* ---------------- 互动玩法 ---------------- */
+/* 停电点蜡烛：限定时间点亮全部蜡烛，失败走黑暗支线 */
+function playCandles(n, sec, tk) {
+  return new Promise(res => {
+    const layer = document.createElement('div');
+    layer.id = 'candleLayer';
+    const tip = document.createElement('div'); tip.className = 'cl-tip';
+    tip.textContent = '停电了。在黑暗彻底合拢之前，把蜡烛都点亮。';
+    layer.appendChild(tip);
+    const timer = document.createElement('div'); timer.className = 'cl-timer';
+    layer.appendChild(timer);
+    let lit = 0, done = false;
+    for (let i = 0; i < n; i++) {
+      const c = document.createElement('div');
+      c.className = 'candle';
+      c.style.left = (12 + Math.random() * 72) + '%';
+      c.style.top = (26 + Math.random() * 56) + '%';
+      c.style.animationDelay = (i * 0.35) + 's';
+      c.onclick = () => {
+        if (done || c.classList.contains('lit')) return;
+        c.classList.add('lit');
+        c.innerHTML = '<i class="flame"></i>';
+        uiTick(true);
+        lit++;
+        if (lit >= n) finish(true);
+      };
+      layer.appendChild(c);
+    }
+    document.body.appendChild(layer);
+    const t0 = Date.now(), total = sec * 1000;
+    const iv = setInterval(() => {
+      const left = total - (Date.now() - t0);
+      timer.style.transform = 'scaleX(' + Math.max(0, left / total) + ')';
+      if (tk !== runToken) return finish(false, true);
+      if (left <= 0) finish(false);
+    }, 90);
+    function finish(ok, abort) {
+      if (done) return; done = true; clearInterval(iv);
+      if (abort) { layer.remove(); res(false); return; }
+      layer.classList.add(ok ? 'done' : 'failed');
+      if (!ok) { document.body.classList.add('breaking'); setTimeout(() => document.body.classList.remove('breaking'), 600); }
+      setTimeout(() => { layer.remove(); res(ok); }, ok ? 900 : 1300);
+    }
+  });
+}
+
+/* 替母亲写书：照着写满 N 遍，写错越多越崩坏，三次写错走向失败 */
+function playCopywrite(target, rounds, tk) {
+  return new Promise(res => {
+    const layer = document.createElement('div');
+    layer.id = 'writeLayer';
+    layer.innerHTML =
+      '<div class="wl-paper">' +
+        '<div class="wl-head">照着这句话，一遍一遍地写。写满 ' + rounds + ' 遍。<br>写错一个字，就重来。这是规矩。</div>' +
+        '<div class="wl-target"></div>' +
+        '<div class="wl-count"></div>' +
+        '<input class="wl-input" maxlength="30" autocomplete="off" />' +
+        '<button class="pbtn wl-ok">写 好 了</button>' +
+      '</div>';
+    document.body.appendChild(layer);
+    const targetEl = layer.querySelector('.wl-target');
+    const countEl = layer.querySelector('.wl-count');
+    const input = layer.querySelector('.wl-input');
+    const norm = s => (s || '').replace(/\s+/g, '').replace(/[。．.,，、！？!?~～…]+$/g, '');
+    const T = norm(target);
+    let doneRounds = 0, mistakes = 0, done = false;
+    const WRONG = [
+      '「写错了。重写。」',
+      '「妈妈。你的字，在抖哦。」',
+      '「再写错一次，这一页，就归我写了。」',
+    ];
+    function paint() {
+      let t = target + '。';
+      if (mistakes > 0) t = corruptText(t, 0.06 * mistakes);
+      targetEl.textContent = t;
+      countEl.textContent = '第 ' + (doneRounds + 1) + ' / ' + rounds + ' 遍';
+    }
+    paint();
+    function submit() {
+      if (done) return;
+      if (tk !== runToken) return finish(false, true);
+      if (norm(input.value) === T) {
+        doneRounds++; input.value = ''; uiTick(true);
+        if (doneRounds >= rounds) return finish(true);
+        paint();
+      } else {
+        mistakes++; input.value = ''; uiTick(false);
+        xyToast(WRONG[Math.min(mistakes - 1, WRONG.length - 1)], 3600);
+        if (mistakes >= 2) {
+          document.body.classList.add('breaking');
+          flashFx('#3a0808', 320);
+          setTimeout(() => document.body.classList.remove('breaking'), 520);
+        }
+        if (mistakes >= 3) return finish(false);
+        paint();
+      }
+    }
+    layer.querySelector('.wl-ok').onclick = submit;
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+    const iv = setInterval(() => { if (tk !== runToken) finish(false, true); }, 300);
+    setTimeout(() => input.focus(), 80);
+    function finish(ok, abort) {
+      if (done) return; done = true; clearInterval(iv);
+      if (abort) { layer.remove(); res(false); return; }
+      layer.classList.add(ok ? 'done' : 'failed');
+      setTimeout(() => { layer.remove(); res(ok); }, ok ? 850 : 1300);
+    }
+  });
+}
+
+/* 刮开墙上的寻人启事：有些字刮不掉，会自己长回来 */
+function playScratch(tk) {
+  return new Promise(res => {
+    const layer = document.createElement('div');
+    layer.id = 'scratchLayer';
+    layer.innerHTML =
+      '<div class="sc-wrap">' +
+        '<div class="sc-tip">那张启事，被浆糊封进了墙皮。<br>按住，刮开它。</div>' +
+        '<div class="sc-poster">' +
+          '<div class="sc-text">寻 人 启 事<br><br>陈雨，女，7岁，短发。<br>7月14日凌晨，于建宁里7号走失。<br>有线索者，重谢。<br><br>—— 母 · 陈秀兰</div>' +
+          '<div class="sc-secret">别刮了。纸的这一边，很挤。</div>' +
+          '<canvas class="sc-canvas"></canvas>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(layer);
+    const wrap = layer.querySelector('.sc-poster');
+    const cv = layer.querySelector('.sc-canvas');
+    setTimeout(() => {
+      const W = wrap.clientWidth, H = wrap.clientHeight;
+      cv.width = W; cv.height = H;
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = '#28251f'; ctx.fillRect(0, 0, W, H);
+      for (let i = 0; i < 2600; i++) {          // 浆糊的粗糙颗粒
+        ctx.fillStyle = 'rgba(' + (40 + Math.random()*30|0) + ',' + (36 + Math.random()*26|0) + ',30,' + (0.12 + Math.random()*0.2) + ')';
+        ctx.fillRect(Math.random()*W, Math.random()*H, 2, 2);
+      }
+      ctx.fillStyle = 'rgba(70,64,54,.5)';
+      ctx.font = '13px serif'; ctx.textAlign = 'center';
+      ctx.fillText('（ 刮 开 ）', W/2, H/2);
+      const GRID = 9, cells = new Set();
+      let down = false, done = false;
+      function scratchAt(cx, cy) {
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.fillStyle = '#000';                       // 必须不透明，否则刮不干净
+        ctx.beginPath(); ctx.arc(cx, cy, 24, 0, 7); ctx.fill();
+        ctx.globalCompositeOperation = 'source-over';
+        cells.add(Math.floor(cx / (W / GRID)) + ',' + Math.floor(cy / (H / GRID)));
+        if (!done && cells.size >= GRID * GRID * 0.42) finish();
+      }
+      function pos(e) {
+        const r = cv.getBoundingClientRect();
+        return [e.clientX - r.left, e.clientY - r.top];
+      }
+      cv.addEventListener('pointerdown', e => { down = true; cv.setPointerCapture(e.pointerId); scratchAt(...pos(e)); });
+      cv.addEventListener('pointermove', e => { if (down && !done) scratchAt(...pos(e)); });
+      cv.addEventListener('pointerup', () => down = false);
+      const iv = setInterval(() => { if (tk !== runToken) { clearInterval(iv); layer.remove(); res(false); } }, 300);
+      function finish() {
+        done = true; clearInterval(iv);
+        creak();
+        ctx.globalCompositeOperation = 'source-over';   // 有几个字，刮不掉：涂层自己长回来
+        ctx.fillStyle = '#28251f';
+        [[0.40, 0.335], [0.50, 0.335], [0.42, 0.50], [0.50, 0.855]].forEach(([bx, by]) => {
+          ctx.beginPath(); ctx.arc(W * bx, H * by, 26, 0, 7); ctx.fill();
+        });
+        xyToast('「有几个字，不想被刮开。」', 3800);
+        setTimeout(() => {
+          layer.classList.add('done');
+          setTimeout(() => { layer.remove(); res(true); }, 900);
+        }, 2500);
+      }
+    });
+  });
+}
+
+let curStory = null;
+
+function showChoices(list) {
+  choicesBox.dataset.locked = '';            // 新一组选项：解锁
+  choicesBox.innerHTML = '';
+  choicesBox.style.display = 'block';
+  list.forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'choice';
+    b.textContent = '▸ ' + c.t;
+    b.onclick = () => {
+      if (choicesBox.dataset.locked) return;  // 防连点：一次只走一条线
+      choicesBox.dataset.locked = '1';
+      uiTick(true);
+      choicesBox.style.display = 'none';
+      if (c.echo !== false) {
+        const echo = document.createElement('div');
+        echo.className = 'line me show';
+        echo.textContent = c.t;
+        flow.appendChild(echo);
+        scrollDown();
+      }
+      go(c.to);
+    };
+    choicesBox.appendChild(b);
+  });
+  scrollDown();
+}
+
+let curNode = null;
+
+async function go(nodeId) {
+  const node = NODES[curStory][nodeId];
+  if (!node) return;
+  curNode = nodeId;                 // 记录当前位置，供中途离开后续读
+  const tk = runToken;
+  await runSteps(node.steps, tk);
+  if (tk !== runToken) return;
+  if (node.end) return showEnding(node.end);
+  if (node.choices) showChoices(node.choices);
+}
+
+/* ---- 中途离开（未读完·可续读） ---- */
+function pauseCurrentChapter() {
+  if (!curStory || !curNode) return;
+  if (isRead(curStory) || PROGRESS[curStory] === 'quit') return;
+  PROGRESS[curStory] = 'paused';
+  saveProgress();
+  PAUSES++; bump('jn7_pauses', PAUSES);       // 逃跑计数
+  try { localStorage.setItem('jn7_pause', JSON.stringify({ story:curStory, node:curNode })); } catch(e){}
+}
+function getPause() {
+  try { return JSON.parse(localStorage.getItem('jn7_pause') || 'null'); } catch(e){ return null; }
+}
+function clearPause(story) {
+  const p = getPause();
+  if (p && (!story || p.story === story)) { try { localStorage.removeItem('jn7_pause'); } catch(e){} }
+}
+
+function showEnding(end) {
+  PROGRESS[curStory] = end.key || 'done';
+  saveProgress();
+  clearPause(curStory);
+  curNode = null;
+  stopAmbient();
+  /* 元变量结局文案覆写 */
+  const hour = new Date().getHours();
+  if (curStory === 'huihua' && hour === 3) end.sub = '——现在，真的是凌晨三点。你也是醒着的。这不叫巧合。';
+  if ((curStory === 'final' || curStory === 'finalAngry') && hour === 3) end.sub = (end.sub || '') + '　——凌晨三点读完的人，会被多留一盏灯。';
+  if (curStory === 'zhaoling' && typeof NOTES !== 'undefined' && NOTES.length > 0) end.sub = '——她在墙上的便签里，见过你的字。';
+  if (curStory === 'yexian' && QUITS > 0) end.sub = '——你撕掉过别的页。电话那头，都听见了。';
+  if (curStory === 'shouye' && PAUSES > 2) end.sub = '——他什么都知道。包括你逃跑过 ' + PAUSES + ' 次。';
+  setTimeout(() => {
+    $('#endNote').innerHTML = end.note || '';
+    $('#endTitle').textContent = end.title;
+    $('#endSub').textContent = end.sub || '';
+    $('#endScreen').classList.remove('hidden');
+    if (droneNodes) droneCalm();
+  }, end.delay || 1200);
+}
+
+/* ---- 舞台淡出清空（不再生硬消失） ---- */
+async function fadeOutStage() {
+  flow.style.opacity = '0';
+  choicesBox.style.opacity = '0';
+  await sleep(950);
+  flow.innerHTML = '';
+  flow.style.opacity = '1';
+  choicesBox.style.display = 'none';
+  choicesBox.style.opacity = '1';
+}
+
+/* ---- 环境微崩坏（重置越多越频繁） ---- */
+let ambientTimer = null;
+function scheduleAmbient() {
+  stopAmbient();
+  const base = Math.max(9000, 26000 - RESETS * 4000);
+  ambientTimer = setTimeout(() => {
+    if (readingChapter() && Math.random() < Math.min(0.6, 0.10 + RESETS * 0.13)) {
+      const roll = Math.random();
+      if (roll < 0.30) flickerFx();
+      else if (roll < 0.55) flashFx('#3a0808', 320);
+      else if (roll < 0.78) tremble();
+      else {
+        document.body.classList.add('breaking');
+        setTimeout(() => document.body.classList.remove('breaking'), 420);
+      }
+    }
+    scheduleAmbient();
+  }, base + Math.random() * base * 0.7);
+}
+function stopAmbient(){ if (ambientTimer) { clearTimeout(ambientTimer); ambientTimer = null; } }
+
+/* ---- 崩塌结局：整页崩坏，只留「重新翻书」 ---- */
+async function collapseNow() {
+  document.body.classList.add('breaking');
+  startChaos(); startPulse(); droneSurge(5); tremble();
+  await sleep(2400);
+  runToken++;
+  stopAmbient();
+  PROGRESS[curStory] = 'collapse';
+  saveProgress();
+  $('#collapseSub').innerHTML =
+    '你忘掉它，已经 ' + RESETS + ' 次了。<br>它不允许下一次。';
+  $('#collapseScreen').classList.add('on');
+  stopPulse();
+  setTimeout(() => { document.body.classList.remove('breaking'); stopChaos(); droneCalm(); }, 1600);
+}
+</script>
+
+<script>
+/* ============================================================
+   剧本 · 第一篇《回话》
+   ============================================================ */
+
+const NODES = {};
+
+NODES.huihua = {
+
+start: { steps: [
+  { w:'sys', t:'十二月，我搬进了建宁里7号。' },
+  { w:'sys', t:'顶楼，六楼，没有电梯。房租便宜得不正常。' },
+  { w:'sys', t:'房东把钥匙递给我的时候，只说了一句话：' },
+  { w:'landlord', t:'「五楼没人住。你别上去。」' },
+  { w:'sys', t:'我当时没有问他为什么。' },
+  { w:'inner', t:'现在我想，我应该问的。', post:1400 },
+  { w:'sys', t:'头三天很安静。' },
+  { w:'sys', t:'第四天凌晨，我醒了。不是被吵醒的——是那种毫无理由的、眼皮自己睁开的醒。' },
+  { w:'sys', t:'手机亮着：3:17。', cls:'pale' },
+  { w:'sys', t:'然后我听见了。天花板上面，有声音。' },
+  { w:'inner', t:'可我住在顶楼。', post:1600 },
+], choices: [
+  { t:'仔细听。', to:'listen' },
+  { t:'用被子蒙住头。', to:'hide' },
+]},
+
+listen: { steps: [
+  { w:'sys', t:'是拖动什么重物的声音。很慢，很匀。' },
+  { fx:'drag' },
+  { w:'sys', t:'像有人把一件家具，从房间的这一头，拖到那一头。' },
+  { fx:'pause', ms:1000 },
+  { w:'sys', t:'然后，三下敲击。' },
+  { fx:'knock', n:3 },
+  { w:'sys', t:'笃。笃。笃。', speed:300, cls:'pale', post:1400, shaky:true },
+  { w:'inner', t:'敲的不是天花板正中间。' },
+  { w:'inner', t:'是我头顶正上方。床的位置。', post:1600 },
+], choices:[ { t:'（熬到天亮）', to:'morning' } ]},
+
+hide: { steps: [
+  { w:'sys', t:'我把头蒙进被子里。' },
+  { w:'sys', t:'声音没有变小。' },
+  { w:'inner', t:'不对。它在外面，它只是知道我在听。' },
+  { fx:'drag', ms:900 },
+  { w:'sys', t:'拖重物的声音停了一下。' },
+  { w:'sys', t:'然后，三下敲击。' },
+  { fx:'knock', n:3 },
+  { w:'sys', t:'笃。笃。笃。', speed:300, cls:'pale' },
+  { w:'inner', t:'隔着被子，隔着天花板，隔着一层楼。' },
+  { w:'inner', t:'它敲得很耐心。', post:1600 },
+], choices:[ { t:'（熬到天亮）', to:'morning' } ]},
+
+morning: { steps: [
+  { w:'sys', t:'天亮之后，我给房东发消息：' },
+  { w:'me', t:'五楼真的没人住吗？' },
+  { fx:'typing', ms:3200, who:'房东' },
+  { w:'landlord', t:'空十年了。' },
+  { w:'landlord', t:'别问。别上去。按时交租。' },
+  { w:'sys', t:'他没有解释。他甚至不问我为什么问。' },
+  { w:'inner', t:'好像他知道我听见什么了。', post:1500 },
+  { w:'sys', t:'那天夜里，我把手机压在枕头底下，决定装睡。' },
+  { w:'sys', t:'3:17。拖拽声。三下敲击。' },
+  { fx:'drag', ms:1100 },
+  { fx:'knock', n:3 },
+  { w:'sys', t:'我一动不动。' },
+  { fx:'pause', ms:1400 },
+  { fx:'buzz' },
+  { w:'sys', t:'枕头下面，震了一下。' },
+  { fx:'flicker' },
+  { w:'sys', t:'是一条私信。业主群里，明明只有我和房东两个人。' },
+  { w:'sys', t:'对方没有头像。名字是一串乱码。', glitch:true, post:1800 },
+  { fx:'typing', ms:2000 },
+  { w:'them', t:'别敲了。', speed:140, post:1200 },
+  { w:'them', t:'我听见了。', speed:140, post:1800 },
+], choices: [
+  { t:'你是谁？', to:'who' },
+  { t:'我没有敲。', to:'notme' },
+]},
+
+who: { steps: [
+  { fx:'typing', ms:5200 },
+  { w:'them', t:'你管五楼叫「楼上」。', speed:110 },
+  { w:'them', t:'你管六楼叫「我家」。', speed:110 },
+  { w:'them', t:'你们都喜欢给地方起名字。', speed:110, post:1600 },
+  { w:'them', t:'好像起了名字，地方就归你们了。', speed:110, post:2000 },
+], choices:[ { t:'（继续问）', to:'tenyears' } ]},
+
+notme: { steps: [
+  { fx:'typing', ms:3800 },
+  { w:'them', t:'我知道。', speed:140, post:1200 },
+  { w:'them', t:'敲的人是我。', speed:140, post:1600 },
+  { w:'them', t:'你听出来了，不是吗。', speed:140, post:2000 },
+], choices:[ { t:'（继续问）', to:'tenyears' } ]},
+
+tenyears: { steps: [
+  { fx:'typing', ms:4200 },
+  { w:'them', t:'我在这里住了十年。', speed:110 },
+  { w:'them', t:'这间屋子的人换了很多。学生，夫妻，一个总在大声打电话的男人。', speed:100 },
+  { w:'them', t:'你不一样。', speed:150, post:1800 },
+], choices: [
+  { t:'我哪里不一样？', to:'different' },
+  { t:'我要退租。', to:'quit' },
+]},
+
+different: { steps: [
+  { fx:'typing', ms:4600 },
+  { w:'them', t:'你能听见我。', speed:130, post:1400 },
+  { w:'them', t:'上一个能听见我的人——', speed:110 },
+  { w:'them', t:'后来住进了我这里。', speed:160, post:2000 },
+  { w:'inner', t:'「住进了我这里。」' },
+  { w:'inner', t:'我盯着这句话看了很久。' },
+  { w:'inner', t:'五楼，不是空着吗。', post:1800 },
+], choices:[ { t:'（继续）', to:'candlenight' } ]},
+
+quit: { steps: [
+  { fx:'typing', ms:5000 },
+  { w:'them', t:'可以。', speed:150, post:1400 },
+  { w:'them', t:'明天你下楼的时候，数一下楼梯。', speed:110 },
+  { w:'them', t:'从六楼到一楼，是五段楼梯。', speed:110, post:1200 },
+  { w:'them', t:'你搬进来那天，是六段。', speed:150, post:2200 },
+  { w:'sys', t:'我没有回复。那一夜我没睡。天一亮，我就去数了楼梯。' },
+  { fx:'pause', ms:1200 },
+  { w:'sys', t:'五段。', cls:'pale', speed:200, post:1800 },
+  { w:'inner', t:'我不记得我搬进来那天数过几段。' },
+  { w:'inner', t:'我不记得的事情，好像不止这一件。', post:1800 },
+], choices:[ { t:'（继续）', to:'candlenight' } ]},
+
+candlenight: { steps: [
+  { w:'sys', t:'那一夜，我又醒了。3:17。' },
+  { w:'sys', t:'只是这一次，房间里所有的声音，一起停了。' },
+  { fx:'buzz' },
+  { fx:'flicker' },
+  { w:'sys', t:'停电了。冰箱的声音断了。窗帘缝里，一点光都没有。', post:1600 },
+  { w:'sys', t:'抽屉里，有房东留下的蜡烛，和半盒火柴。', post:1400 },
+  { fx:'candles', n:5, sec:12, fail:'darkfail' },
+  { w:'sys', t:'我一根，一根，把蜡烛点亮了。' },
+  { w:'sys', t:'第五根站稳的时候，灯，自己亮了。', post:1800 },
+  { fx:'typing', ms:2600 },
+  { w:'them', t:'你把火，点起来了。', speed:130, post:1600 },
+  { w:'them', t:'也好。这样，我就能看清你了。', speed:140, cls:'red', post:2400 },
+], choices:[ { t:'（继续）', to:'invitation' } ]},
+
+darkfail: { steps: [
+  { w:'sys', t:'火柴划了一根，断了。又划一根，灭了。' },
+  { w:'sys', t:'黑暗比刚才更厚。蜡烛在哪里，我再也摸不到了。', post:1800 },
+  { fx:'typing', ms:3000 },
+  { w:'them', t:'找不到火吗？', speed:140, post:1600 },
+  { w:'them', t:'我借你一点。', speed:150, post:1800 },
+  { fx:'flash', color:'#3a0808', ms:1000 },
+  { w:'sys', t:'黑暗亮了一下。不是烛光。是从门缝底下，渗进来的那种亮。', post:1800 },
+  { w:'them', t:'看。亮了。', speed:160, post:1500 },
+  { w:'them', t:'看看你脚下。你的影子，多了一截。', speed:150, cls:'red', post:2400, shaky:true },
+  { fx:'tremble' },
+  { fx:'blackout', text:'你没有点灯。', ms:2800 },
+], end: { key:'dark', title:'第一篇 · 结局 · 借火',
+  note:'你没能点亮蜡烛。<br>所以，有东西替你亮了。',
+  sub:'—— 光进来的地方，不是门缝。是它让开的位置。' } },
+
+invitation: { steps: [
+  { fx:'typing', ms:3800 },
+  { w:'them', t:'你想知道五楼有什么。', speed:110 },
+  { w:'them', t:'你想上来看。', speed:110, post:1000 },
+  { w:'them', t:'我感觉得到。', speed:150, post:2000 },
+], choices: [
+  { t:'我不想。', to:'refuse' },
+  { t:'……门牌是多少？', to:'door' },
+]},
+
+refuse: { steps: [
+  { fx:'typing', ms:2600 },
+  { w:'them', t:'好的。', speed:160, post:1200 },
+  { w:'them', t:'那，晚安。', speed:160, post:2000 },
+  { w:'sys', t:'之后，很安静。安静得反常。' },
+  { w:'sys', t:'凌晨 3:17，没有拖拽声，没有敲击。' },
+  { w:'sys', t:'我松了口气，翻了个身——' },
+  { fx:'pause', ms:1600 },
+  { w:'sys', t:'然后我意识到：房间里太安静了。冰箱的嗡嗡声停了。楼外的车声停了。' },
+  { w:'inner', t:'像有人把世界的音量，拧到了零。', post:1600 },
+  { fx:'buzz' },
+  { w:'sys', t:'枕头下面震了一下。' },
+  { fx:'typing', ms:1500 },
+  { w:'them', t:'你睡着了吗？', speed:150, post:1600 },
+  { fx:'typing', ms:2400 },
+  { w:'them', t:'那我进来的时候，小声一点。', speed:170, cls:'red', post:1600, shaky:true },
+  { fx:'creak', ms:1800 },
+  { fx:'flash', color:'#4a0d0d', ms:700 },
+  { fx:'blackout', text:'你没有去看它。', ms:2600 },
+], end: { key:'quiet', title:'第一篇 · 结局 · 小声一点',
+  note:'你选择了不去看。<br>所以它来看你了。',
+  sub:'—— 有些门，不是用来开的，是用来挡的。' } },
+
+door: { steps: [
+  { fx:'typing', ms:4400 },
+  { w:'them', t:'501。', speed:170, post:1400 },
+  { w:'them', t:'以前叫 601。', speed:130, post:1200 },
+  { w:'them', t:'你搬进来之前，他们换了牌子。', speed:130, post:2200 },
+  { w:'inner', t:'我不懂这句话。' },
+  { w:'inner', t:'或者说，我懂。我只是不敢懂。', post:1800 },
+  { fx:'typing', ms:3600 },
+  { w:'them', t:'十年前，这里住着一个女人和她的女儿。', speed:110 },
+  { w:'them', t:'女儿总在凌晨三点拖椅子。女人就打她。', speed:110 },
+  { w:'them', t:'后来有一天，女儿不拖椅子了。', speed:110, post:1000 },
+  { w:'them', t:'女人开始自己拖。', speed:150, post:1800 },
+  { w:'them', t:'她想让别人听见。她想让别人记得。', speed:120, post:2000 },
+], choices: [
+  { t:'你是那个女人。', to:'mother' },
+  { t:'你是那个女儿。', to:'daughter' },
+]},
+
+mother: { steps: [
+  { fx:'typing', ms:4200 },
+  { w:'them', t:'不是。', speed:160, post:1400 },
+  { w:'them', t:'女人去年死了。', speed:120 },
+  { w:'them', t:'她死之前跟人说，楼上有人答应陪她说话。', speed:110, post:1200 },
+  { w:'them', t:'她说，那个人住在六楼。', speed:150, post:2400 },
+  { w:'inner', t:'我住在六楼。' },
+  { w:'inner', t:'可是我搬来这里，才四天。', post:1600 },
+  { fx:'typing', ms:3000 },
+  { w:'them', t:'你确定吗？', speed:170, cls:'pale', post:2200 },
+], choices:[ { t:'（继续）', to:'meta' } ]},
+
+daughter: { steps: [
+  { fx:'typing', ms:4200 },
+  { w:'them', t:'也不是。', speed:160, post:1400 },
+  { w:'them', t:'女儿十年前就不见了。', speed:120 },
+  { w:'them', t:'所有人都说她死了。', speed:120, post:1200 },
+  { w:'them', t:'可是死掉的人，不会记得自己是怎么死的。', speed:110, post:1800 },
+  { fx:'typing', ms:3600 },
+  { w:'them', t:'你觉得呢，{name}？', speed:150, cls:'pale', post:2400 },
+  { w:'inner', t:'它叫出了我的名字。' },
+  { w:'inner', t:'我从来没有告诉过它。', post:2000 },
+], choices:[ { t:'（继续）', to:'meta' } ]},
+
+meta: { steps: [
+  { fx:'surge', sec:8 },
+  { fx:'typing', ms:5600 },
+  { w:'them', t:'我们最后确认一件事。', speed:130, post:1600 },
+  { w:'them', t:'你现在，坐在屏幕前面。', speed:130, post:1200 },
+  { w:'them', t:'你以为你在读一个故事。', speed:130, post:1600 },
+  { fx:'pause', ms:1200 },
+  { w:'them', t:'可这些字，是你一个字一个字看下去的。', speed:120, post:1000 },
+  { w:'them', t:'我没有逼你。', speed:160, post:2400 },
+  { fx:'title', text:'我在你身后', ms:6000 },
+  { fx:'flicker' },
+  { fx:'blackout', text:'别 回 头', ms:3000 },
+  { fx:'typing', ms:2600 },
+  { w:'them', t:'现在，是 {time}。', speed:150, post:1200 },
+  { w:'them', t:'看一眼你的手机，{name}。', speed:130, post:1000 },
+  { w:'them', t:'时间对得上。对吧。', speed:160, cls:'pale', post:2200 },
+  { if:'night', w:'them', t:'而且——现在真的是凌晨三点。你也是醒着的。这不叫巧合。', speed:130, cls:'red', post:2200 },
+  { if:'anon', w:'them', t:'无名氏。你连名字都不肯给。它最喜欢你这样的。', speed:130, post:1800 },
+  { if:'notes', w:'them', t:'你在墙上留过字。你的字，我认得。', speed:130, post:1800 },
+  { w:'them', t:'你听。', speed:180, post:1400 },
+  { fx:'flash', color:'#5a0f0f', ms:350 },
+  { fx:'knock', n:1 },
+  { fx:'flash', color:'#5a0f0f', ms:350 },
+  { fx:'knock', n:1 },
+  { fx:'flash', color:'#6b1111', ms:500 },
+  { fx:'knock', n:1 },
+  { fx:'tremble' },
+  { w:'them', t:'这次——', speed:170 },
+  { fx:'flash', color:'#3a0808', ms:900 },
+  { w:'them', t:'是从你身后敲的。', speed:190, cls:'red', post:2600, shaky:true },
+], choices: [
+  { t:'回头。', to:'lookback' },
+  { t:'不回头。', to:'nolook' },
+]},
+
+lookback: { steps: [
+  { w:'sys', t:'我回头了。', speed:120, post:1400 },
+  { fx:'creak', ms:1900 },
+  { w:'sys', t:'房间和我租下它那天一模一样。' },
+  { w:'sys', t:'除了角落里那把椅子。' },
+  { w:'sys', t:'它朝着墙。', post:1200 },
+  { w:'inner', t:'我记得，它是朝着床的。', post:1800 },
+  { fx:'flicker' },
+  { w:'sys', t:'手机屏幕亮着，是最后一条消息。' },
+  { fx:'typing', ms:2200 },
+  { fx:'flash', color:'#6b1111', ms:600 },
+  { w:'them', t:'找到你了。', speed:190, cls:'red', post:1600, shaky:true },
+  { fx:'typing', ms:2600 },
+  { w:'them', t:'这次，换你等十年。', speed:170, post:2400 },
+  { fx:'blackout', text:'', ms:2600 },
+  { w:'sys', t:'第二天，房东来收租，在门口敲了很久。' },
+  { w:'sys', t:'他跟邻居说：' },
+  { w:'landlord', t:'「六楼这间啊，空了十年了。」', post:2000 },
+], end: { key:'look', title:'第一篇 · 结局 · 501 的房客',
+  note:'你回头了。<br>它等的就是你回头。',
+  sub:'—— 现在，凌晨 3:17 的声音，由你来拖。' } },
+
+nolook: { steps: [
+  { w:'sys', t:'我没有回头。', speed:120, post:1600 },
+  { w:'sys', t:'我不知道我坚持了多久。可能一分钟，可能一年。' },
+  { fx:'calm' },
+  { w:'sys', t:'等我再低头看手机，私信全都不见了。' },
+  { w:'sys', t:'业主群里，房东发来一条消息：' },
+  { fx:'typing', ms:3000, who:'房东' },
+  { w:'landlord', t:'「五楼的事别问了。十年前丢过一个孩子。你要是听见什么，就装作没听见。」', post:2000 },
+  { w:'sys', t:'我装作没听见。' },
+  { w:'sys', t:'我装作我只是一个租客，一个读者，一个碰巧在凌晨三点还醒着的人。' },
+  { w:'sys', t:'我装作这些字不是在说我。', post:1800 },
+  { fx:'pause', ms:1600 },
+  { w:'inner', t:'可是{name}，你已经看到这里了。', cls:'pale', speed:130, post:1400 },
+  { w:'inner', t:'你装不下去了。', cls:'red', speed:190, post:2400 },
+  { fx:'blackout', text:'', ms:2200 },
+], end: { key:'nolook', title:'第一篇 · 结局 · 装作没听见的人',
+  note:'你活下来了。<br>大概。',
+  sub:'—— 今晚 3:17，如果你醒了，别去拿手机。' } },
+
+};
+</script>
+
+<script>
+/* ============================================================
+   剧本 · 第二篇《招领》（十年前 · 母亲篇 · 启事体）
+   ============================================================ */
+
+NODES.zhaoling = {
+
+z_start: { steps: [
+  { w:'sys', t:'十年前，建宁里7号。' },
+  { w:'sys', t:'你叫陈秀兰，住501。' },
+  { w:'sys', t:'7月14日凌晨，你的女儿不见了。' },
+  { w:'sys', t:'警察说，是孩子自己走丢的。' },
+  { w:'inner', t:'可门是从里面锁上的。', post:1600 },
+  { w:'sys', t:'你把启事贴满了三条街。' },
+  { w:'notice', t:'寻人启事\n陈雨，女，7岁，短发，走失时穿白色睡裙。\n7月14日凌晨于建宁里7号走失。\n有线索者，重谢。\n—— 母 · 陈秀兰', speed:38, post:1800 },
+  { w:'sys', t:'第三天早上，楼下多了一张。' },
+  { w:'sys', t:'不是你贴的。', post:1400 },
+  { w:'notice', t:'招领启事\n妈妈，女，38岁。\n白天很温柔。凌晨三点以后，不是。\n7月14日凌晨，她把我弄丢了。\n—— 小雨', speed:38, cls:'pale', post:2200 },
+  { fx:'flicker' },
+  { w:'inner', t:'你盯着落款看了很久。' },
+  { w:'inner', t:'那是小雨的字。', post:2000 },
+], choices: [
+  { t:'把那张启事撕掉。', to:'z_tear' },
+  { t:'在它的下面，写一行字。', to:'z_write' },
+]},
+
+z_tear: { steps: [
+  { w:'sys', t:'你把它撕了。撕得很碎。' },
+  { w:'sys', t:'第二天早上，它又出现在原地。' },
+  { w:'sys', t:'贴得更高了一点。高到一个七岁的孩子够不到的地方。', post:1600 },
+  { w:'sys', t:'第三个早上，整面墙都是。' },
+  { w:'sys', t:'一张压着一张，像鳞片。每一张的落款，都是小雨的字。', post:2000 },
+], choices:[ { t:'（继续）', to:'z_more' } ]},
+
+z_write: { steps: [
+  { w:'sys', t:'你借了笔，在启事的空白处写：' },
+  { w:'me', t:'小雨，跟妈妈回家。' },
+  { w:'sys', t:'第二天，你的字下面，多了一行。' },
+  { w:'notice', t:'妈妈，家里没有我。\n我在你写的东西里。', speed:42, cls:'pale', post:2200 },
+  { w:'inner', t:'你写的东西。' },
+  { w:'inner', t:'你只写东西。你除了写东西，什么都不会。', post:2000 },
+], choices:[ { t:'（继续）', to:'z_more' } ]},
+
+z_more: { steps: [
+  { w:'sys', t:'凌晨 3:17，你又去了那面墙。' },
+  { w:'sys', t:'最上面的一张，是新贴的。浆糊还没干。' },
+  { w:'notice', t:'妈妈，你再写一点。\n你写的东西里很黑，但是有房间。\n写满一本。\n我就走回来了。', speed:42, post:2400 },
+  { w:'inner', t:'写满一本。' },
+  { w:'inner', t:'你不知道这是什么意思。你决定不去懂。你只要写。', post:1800 },
+  { w:'sys', t:'你开始写。先写启事，后来写故事。' },
+  { w:'sys', t:'你写的第一个故事，讲一个租客，搬进顶楼，在凌晨听见楼上有声音。', post:2200 },
+  { w:'inner', t:'你住501。顶楼是六楼。' },
+  { w:'inner', t:'你把故事里的门牌，写成了601。', post:2000 },
+  { w:'sys', t:'你写到天亮。501的灯，整夜整夜地亮。' },
+  { w:'sys', t:'楼道里开始有拖拽椅子的声音。保安上来劝过两次。' },
+  { fx:'drag', ms:1200 },
+  { w:'sys', t:'你不管。你要写满它。' },
+  { w:'sys', t:'第一夜，你写启事。一遍一遍地写。' },
+  { fx:'copywrite', target:'小雨，跟妈妈回家', rounds:3, fail:'z_fail' },
+  { w:'sys', t:'你写得手指发麻。整沓纸上，全是一模一样的一句。' },
+  { w:'inner', t:'写到后来你分不清——是你在写字，还是字，在写你。', post:2000 },
+], choices: [
+  { t:'继续写。写满一本。', to:'z_end' },
+  { t:'停下来。就停一晚。', to:'z_stop' },
+]},
+
+z_stop: { steps: [
+  { w:'sys', t:'那晚你停了笔，早早睡下。' },
+  { w:'sys', t:'凌晨 3:17，你醒了。' },
+  { w:'sys', t:'书桌前，有人替你坐着。很小的一个影子。' },
+  { w:'sys', t:'它在写。笔没有声音。', post:1800 },
+  { fx:'pause', ms:1200 },
+  { w:'sys', t:'你没敢开灯。你装作睡熟了。' },
+  { w:'inner', t:'原来写满一本的方式，不止一种。', post:2200 },
+], choices:[ { t:'（继续）', to:'z_end' } ]},
+
+z_fail: { steps: [
+  { w:'sys', t:'你写错了。又一次。' },
+  { w:'sys', t:'纸上划满了叉。你的手，抖得握不住笔。', post:1600 },
+  { fx:'typing', ms:3200 },
+  { w:'them', t:'妈妈，你又写错了。', speed:130, post:1500 },
+  { w:'them', t:'写错的页，不算数的。', speed:130, post:1700 },
+  { w:'them', t:'那从今天起，这本书，归我写。', speed:150, cls:'red', post:2400, shaky:true },
+  { fx:'flicker' },
+  { w:'sys', t:'第二天早上，手稿上全是字。不是你的笔迹。' },
+  { w:'sys', t:'写的全是你。你的一天，你的凌晨，你握着笔睡着的姿势。', post:2200 },
+  { fx:'blackout', text:'第四百三十八张启事', ms:3000 },
+  { w:'notice', t:'寻人启事\n陈秀兰，女，38岁，短发。\n7月15日凌晨，于她自己写的东西里走失。\n有线索者，不必找。\n—— 小雨', speed:44, cls:'pale', post:2800 },
+], end: { key:'wrong', title:'第二篇 · 结局 · 写错的人',
+  note:'母亲写丢了女儿。<br>女儿，写丢了母亲。',
+  sub:'—— 这本书换作者的那天，没有人发现。' } },
+
+z_end: { steps: [
+  { fx:'calm' },
+  { w:'sys', t:'去年冬天，陈秀兰死在501。' },
+  { w:'sys', t:'遗物是一沓手稿，和四百三十七张没有贴出去的启事。' },
+  { w:'sys', t:'手稿的扉页上，有一行字：', post:1600 },
+  { fx:'blackout', text:'这本书写满了。', ms:2400 },
+  { w:'notice', t:'这本书写满了。\n现在，只差读它的人。', speed:50, cls:'pale', post:2600 },
+], end: { key:'done', title:'第二篇 · 结局 · 四百三十七张启事',
+  note:'她找到了女儿在哪里。<br>只是没能把书递到对的人手里。',
+  sub:'—— 你见过这本书。就在刚才。' } },
+
+};
+
+/* ============================================================
+   剧本 · 第三篇《守夜》（保安篇 · 值班记录体）
+   ============================================================ */
+
+NODES.shouye = {
+
+s_start: { steps: [
+  { w:'sys', t:'以下，是建宁里7号的值班记录。' },
+  { w:'sys', t:'记录人：保安，老周。守这栋楼，十一年。' },
+  { w:'log', t:'【值班记录 · 9月3日】\n晴。501的女人又来贴启事。劝了。不听。\n登记：无异常。', speed:42, post:1400 },
+  { w:'log', t:'【值班记录 · 9月17日】\n阴。凌晨3:17，六楼有拖椅子声。\n六楼是空房。\n登记：无异常。', speed:42, post:1800 },
+  { w:'sys', t:'老周什么都知道。老周什么都不写。' },
+  { w:'log', t:'【值班记录 · 10月2日】\n501的女人来借胶带。她说：我女儿在我写的东西里。\n她最近总在凌晨写东西。灯一直亮。\n登记：无异常。', speed:42, post:1800 },
+  { w:'log', t:'【值班记录 · 10月9日】\n凌晨3:17，六楼的灯亮了。\n六楼。是空房。', speed:42, post:1600 },
+], choices: [
+  { t:'上去看看。', to:'s_up' },
+  { t:'装作没听见。', to:'s_stay' },
+]},
+
+s_up: { steps: [
+  { w:'sys', t:'楼道灯坏了两层。你数着楼梯上去。' },
+  { w:'sys', t:'五楼的转角，墙上糊满了寻人启事。' },
+  { w:'sys', t:'最上面那张，被人用浆糊，死死封进了墙皮里。', post:1600 },
+  { fx:'scratch' },
+  { w:'sys', t:'刮开的地方，字迹很淡。有几个字，怎么刮，都刮不出来。' },
+  { w:'inner', t:'你后来想：那几个字，是不想被看见。', post:1800 },
+  { w:'sys', t:'六楼。门牌是601。' },
+  { w:'inner', t:'你记得它是501。或者，你不记得。', post:1600 },
+  { fx:'creak', ms:1800 },
+  { w:'sys', t:'门没锁。' },
+  { w:'sys', t:'屋里没有家具。只有一把椅子，朝着墙。' },
+  { w:'sys', t:'桌上有一沓手稿，最上面一页的字迹还没干透。' },
+  { w:'sys', t:'你翻了第一页。', post:1400 },
+  { fx:'flash', color:'#3a0808', ms:700 },
+  { w:'notice', t:'第三篇\n一个在凌晨3:17上楼查看的保安。', speed:46, cls:'pale', post:2400 },
+  { fx:'tremble' },
+  { w:'inner', t:'你没有再往下翻。' },
+  { w:'inner', t:'你下楼，登记：无异常。', post:2200 },
+], choices:[ { t:'（继续）', to:'s_more' } ]},
+
+s_stay: { steps: [
+  { w:'sys', t:'你没上去。' },
+  { w:'sys', t:'你把记录本合上，去泡了碗面。' },
+  { w:'sys', t:'回来的时候，记录本摊开着。' },
+  { w:'sys', t:'上面多了一行字。不是你的笔迹。', post:1600 },
+  { fx:'flicker' },
+  { w:'log', t:'【值班记录 · 10月10日】\n他会上去。明天。\n登记：无异常。', speed:46, cls:'pale', post:2200 },
+  { w:'inner', t:'日期，是明天。' },
+  { w:'inner', t:'你盯着那行字，把泡面吃完了。面是凉的。', post:2200 },
+], choices:[ { t:'（继续）', to:'s_more' } ]},
+
+s_more: { steps: [
+  { w:'log', t:'【值班记录 · 次年3月】\n501的女人病了。她说，书快写满了。\n她问我想不想第一个读。\n登记：无异常。', speed:42, post:2000 },
+  { w:'sys', t:'老周没有读。' },
+  { w:'sys', t:'老周后来想，这一件事他做对了。只此一件。', post:1800 },
+  { w:'log', t:'【值班记录 · 去年 · 冬】\n501的女人死了。\n房东让人清空了501。手稿不知去向。\n六楼的门牌换了。\n登记：无异常。', speed:42, post:2000 },
+  { w:'log', t:'【值班记录 · 今年 · 12月】\n六楼租出去了。新租客，年轻人，说是换了工作，图便宜。\n登记：无异常。', speed:42, post:2400 },
+  { w:'sys', t:'再后来，老周买下了这栋楼。他成了房东。' },
+  { w:'sys', t:'他逢人只说一句话：' },
+  { w:'landlord', t:'「五楼没人住。你别上去。」', post:2000 },
+  { w:'sys', t:'他守了这栋楼二十年。他知道那本书没有烧掉。' },
+  { w:'sys', t:'他知道它现在，在谁的手里。' },
+  { fx:'pause', ms:1400 },
+  { w:'inner', t:'{name}，他什么都知道。', cls:'pale', speed:130, post:2400 },
+], end: { key:'done', title:'第三篇 · 结局 · 无异常',
+  note:'他记录了一切。<br>除了一件事：他自己，也在书里。',
+  sub:'—— 第一篇里那个欲言又止的房东，是他。' } },
+
+};
+
+/* ============================================================
+   剧本 · 第四篇《夜线》（接线员篇 · 通话记录体）
+   ============================================================ */
+
+NODES.yexian = {
+
+y_start: { steps: [
+  { w:'sys', t:'一个月前。' },
+  { w:'sys', t:'你在「夜线」做志愿者，值大夜。夜线是一条心理热线。' },
+  { w:'sys', t:'凌晨的来电，多半只是孤独。孤独不危险。' },
+  { w:'inner', t:'那时候你是这么以为的。', post:1600 },
+  { fx:'ring' },
+  { w:'call', ts:'【通话记录 #0417 · 03:17 接入】', t:'「哥哥，你那边，几点？」', speed:80, post:1800 },
+], choices: [
+  { t:'「三点多。小朋友，怎么了？」', to:'y_a' },
+  { t:'「你爸爸妈妈呢？」', to:'y_b' },
+]},
+
+y_a: { steps: [
+  { w:'call', t:'「我这边也是。」', speed:85, post:1000 },
+  { w:'call', t:'「我们的钟，好像，是同一个钟。」', speed:85, post:2200 },
+  { w:'inner', t:'你看了一眼墙上的钟。3:17。秒针好像停了一下。', post:2000 },
+], choices:[ { t:'（继续通话）', to:'y_game' } ]},
+
+y_b: { steps: [
+  { w:'call', t:'「妈妈找不到我。」', speed:85, post:1200 },
+  { w:'call', t:'「我藏在她写的东西里。她每写一篇，我就多一个房间。」', speed:85, post:2200 },
+  { w:'inner', t:'孩子的声音很平静。平静得不像在躲藏。' },
+  { w:'inner', t:'像在陈述一个住址。', post:2000 },
+], choices:[ { t:'（继续通话）', to:'y_game' } ]},
+
+y_game: { steps: [
+  { w:'call', t:'「哥哥，我们玩个游戏吧。」', speed:90, post:1300 },
+  { w:'call', t:'「就玩一次。你不玩，我就挂咯。」', speed:90, post:1800 },
+  { w:'inner', t:'凌晨三点半。你看了眼排班表。下一通电话，还早。', post:1800 },
+  { w:'call', t:'「我把一只手，举起来了。你猜，几根手指？」', speed:90, post:2000 },
+], choices: [
+  { t:'「……一根？」', to:'yg_r1' },
+  { t:'「三根？」', to:'yg_r1' },
+  { t:'「五根？」', to:'yg_r1' },
+]},
+
+yg_r1: { steps: [
+  { fx:'typing', ms:2600 },
+  { w:'call', t:'「猜错啦。」', speed:100, post:1300 },
+  { w:'call', t:'「是零根。」', speed:120, post:1600 },
+  { w:'call', t:'「我的手，昨天晚上，被妈妈写掉了。」', speed:95, cls:'pale', post:2400 },
+  { w:'inner', t:'你笑不出来。电话那头，安静得像一口井。', post:1800 },
+  { w:'call', t:'「再来。这次换你。你把手指举起来。」', speed:95, post:1400 },
+  { w:'call', t:'「举好了。不许换哦。」', speed:100, post:2000 },
+], choices: [
+  { t:'（举起一根手指）', to:'yg_r2' },
+  { t:'（举起三根手指）', to:'yg_r2' },
+  { t:'（不举。这只是个孩子）', to:'yg_r2n' },
+]},
+
+yg_r2: { steps: [
+  { fx:'typing', ms:3000 },
+  { w:'call', t:'「你换了哦。」', speed:110, post:1500 },
+  { w:'call', t:'「先举的那个不算。后来换的，也不算。」', speed:95, post:1700 },
+  { w:'call', t:'「哥哥，我看不见你。可是我数得出来。」', speed:95, post:1800 },
+  { w:'call', t:'「你的手指，蹭到话筒了。一下。又一下。」', speed:95, cls:'pale', post:2600 },
+  { fx:'flicker' },
+  { w:'inner', t:'你的手指，刚才确实碰过话筒。', cls:'red', speed:130, post:2200 },
+], choices:[ { t:'（继续通话）', to:'y_more' } ]},
+
+yg_r2n: { steps: [
+  { fx:'typing', ms:3000 },
+  { w:'call', t:'「你不举。」', speed:110, post:1500 },
+  { w:'call', t:'「没关系。」', speed:100, post:1300 },
+  { w:'call', t:'「你举着的那只手，我替你数了。」', speed:100, cls:'pale', post:1800 },
+  { w:'call', t:'「五根。都很好看。指甲，该剪了。」', speed:95, cls:'red', post:2400, shaky:true },
+  { fx:'tremble' },
+  { w:'inner', t:'你低头看自己的手。' },
+  { w:'inner', t:'你上个月，刚剪过指甲。', post:2200 },
+], choices:[ { t:'（继续通话）', to:'y_more' } ]},
+
+y_more: { steps: [
+  { w:'call', t:'「哥哥，你是第一个跟我说话的人。」', speed:85 },
+  { w:'call', t:'「上一个能听见我的人，后来住进了我的房间。」', speed:85, post:2200 },
+  { fx:'flicker' },
+  { w:'call', t:'「哥哥，你住的地方，隔音好吗？」', speed:90, post:1600 },
+], choices: [
+  { t:'「……为什么这么问？」', to:'y_ask' },
+  { t:'（岔开话题，安抚她）', to:'y_soothe' },
+]},
+
+y_ask: { steps: [
+  { w:'call', t:'「不好也没关系。」', speed:90, post:1200 },
+  { w:'call', t:'「我听不见你的时候，会敲三下。」', speed:90, post:2200 },
+  { fx:'knock', n:3 },
+  { w:'sys', t:'电话挂断前，你听见了。' },
+  { w:'sys', t:'从她那一头，也传来三下敲击。和你这边听见的，是同一个。', post:2200 },
+], choices:[ { t:'（继续）', to:'y_trace' } ]},
+
+y_soothe: { steps: [
+  { w:'call', t:'「你不用哄我。」', speed:90, post:1000 },
+  { w:'call', t:'「妈妈写了书。书会替你们哄我。」', speed:85, post:2000 },
+  { w:'call', t:'「书说，读到最后的人，会进来陪我。」', speed:85, post:2200 },
+  { w:'inner', t:'你想问什么书。你没问出口。', post:2000 },
+], choices:[ { t:'（继续）', to:'y_trace' } ]},
+
+y_trace: { steps: [
+  { w:'sys', t:'第二天，你查了来电号码。' },
+  { w:'sys', t:'空号。' },
+  { w:'sys', t:'你托机房的朋友做了追踪。地址出来了：' },
+  { w:'sys', t:'建宁里7号，501。', cls:'pale', speed:130, post:1600 },
+  { w:'sys', t:'那条电话线，十年前就剪断了。', post:2200 },
+], choices: [
+  { t:'回拨过去。', to:'y_call' },
+  { t:'辞职。', to:'y_quit' },
+]},
+
+y_call: { steps: [
+  { w:'sys', t:'你回拨了。' },
+  { w:'sys', t:'响了一声。接通了。', post:1200 },
+  { w:'sys', t:'对面没有人说话。' },
+  { fx:'drag', ms:1600 },
+  { w:'sys', t:'只有拖椅子的声音。很慢，很匀。' },
+  { fx:'knock', n:3 },
+  { w:'sys', t:'然后，三下敲击。', post:1600 },
+  { w:'call', t:'「你不是哥哥。」', speed:100, cls:'red', post:1400 },
+  { w:'call', t:'「你是下一篇。」', speed:110, cls:'red', post:2400, shaky:true },
+  { fx:'flash', color:'#4a0d0d', ms:800 },
+], choices:[ { t:'（继续）', to:'y_end' } ]},
+
+y_quit: { steps: [
+  { w:'sys', t:'你递了辞职信。' },
+  { w:'sys', t:'最后一晚，电话在 3:17 准时响起。' },
+  { fx:'ring', long:true },
+  { w:'sys', t:'你没接。' },
+  { w:'sys', t:'它响了一整夜。', post:1600 },
+  { w:'sys', t:'天亮的时候，你看了眼来电显示。', post:1400 },
+  { fx:'flicker' },
+  { w:'sys', t:'是你自己的号码。', cls:'pale', speed:130, post:2400 },
+], choices:[ { t:'（继续）', to:'y_end' } ]},
+
+y_end: { steps: [
+  { fx:'calm' },
+  { w:'sys', t:'一个月后，你在网上看到一条租房信息。' },
+  { w:'sys', t:'顶楼，没有电梯，房租便宜得不正常。' },
+  { w:'sys', t:'地址：建宁里7号。', post:1800 },
+  { w:'sys', t:'你告诉自己，那只是巧合。你打了电话。' },
+  { w:'sys', t:'房东在电话里只说了一句话：' },
+  { w:'landlord', t:'「五楼没人住。你别上去。」', post:2200 },
+  { w:'sys', t:'你还是去了。' },
+  { fx:'pause', ms:1400 },
+  { w:'inner', t:'第一篇的开头，就是这样来的。', cls:'red', speed:140, post:2600 },
+], end: { key:'done', title:'第四篇 · 结局 · 转接成功',
+  note:'你以为你在读四个陌生人。<br>其实他们是一条线上的四个人。',
+  sub:'—— 接线员、租客、保安、母亲。下一个，是正在读的人。' } },
+
+};
+</script>
+
+<script>
+/* ============================================================
+   剧本 · 第五篇《读到这里的人》（真相篇 · 四篇读完后出现）
+   ============================================================ */
+
+NODES.final = {
+
+f_start: { steps: [
+  { w:'sys', t:'这一篇，刚才不在目录里。' },
+  { w:'sys', t:'是你把它读出来的。', post:1800 },
+  { w:'inner', t:'四篇故事。一个租客，一个母亲，一个保安，一个接线员。' },
+  { w:'inner', t:'他们互不相识。', post:1600 },
+  { fx:'typing', ms:4200 },
+  { w:'them', t:'但他们都读过同一本书。', speed:120, post:2000 },
+  { w:'them', t:'这本书每十年，多一篇。', speed:120, post:1400 },
+  { w:'them', t:'妈妈写的。她说，写满一本，就能把女儿换回来。', speed:110, post:1600 },
+  { w:'them', t:'她写错了方向。', speed:140, post:1200 },
+  { w:'them', t:'书换不回小雨。书只能换掉读它的人。', speed:120, post:2400 },
+  { fx:'flicker' },
+  { w:'sys', t:'每个读到最后一页的人，会替小雨「被记得」。' },
+  { w:'sys', t:'被记得的人，住进书里，成为新的一篇。' },
+  { w:'sys', t:'第一篇的租客。第二篇的母亲。第三篇的保安。第四篇的接线员。', post:1600 },
+  { w:'sys', t:'他们都不是故事里的人物。' },
+  { w:'sys', t:'他们是，上一任读者。', cls:'pale', speed:130, post:2400 },
+  { if:'resets1', fx:'pause', ms:1000 },
+  { if:'resets1', w:'them', t:'这本书，被你忘掉过 {resets} 次。', speed:130, post:1400 },
+  { if:'resets1', w:'them', t:'它每一次，都记得。', speed:150, cls:'red', post:2200, shaky:true },
+  { if:'resets2', fx:'collapse' },
+], choices:[ { t:'（继续读）', to:'f_you' } ]},
+
+f_you: { steps: [
+  { fx:'surge', sec:10 },
+  { fx:'typing', ms:4600 },
+  { w:'them', t:'现在，说回你。', speed:140, post:1800 },
+  { w:'them', t:'{name}。', speed:200, cls:'pale', post:1800 },
+  { w:'them', t:'第一篇里，你选择了「{s1}」。', speed:130, post:1400 },
+  { w:'them', t:'它记得。它什么都记得。', speed:130, post:2000 },
+  { w:'them', t:'四篇，你一共读了 {mins} 分钟。', speed:130, post:1400 },
+  { w:'them', t:'读完 {readn} 篇。放弃 {quitn} 篇。中途逃跑，{pauses} 次。', speed:120, post:1600 },
+  { if:'quits', w:'them', t:'你一共撕掉过 {quits} 页。撕书的手，书里都认得。', speed:120, post:1800 },
+  { if:'fast', w:'them', t:'你读得真快。囫囵吞枣的人，最好消化。', speed:130, post:1600 },
+  { if:'slow', w:'them', t:'你读得很慢。它喜欢慢的。慢的，才能住进细节里。', speed:120, post:1800 },
+  { if:'anon', w:'them', t:'你连名字都不肯给。它更喜欢你这样的。', speed:130, post:1600 },
+  { if:'night', w:'them', t:'而且现在，真的是凌晨三点。{name}，你也是醒着的。', speed:130, cls:'pale', post:2200 },
+  { w:'them', t:'现在，是 {time}。', speed:150, post:1600 },
+  { w:'them', t:'你可以看一眼你的手机。它不会骗你。骗你的是我。', speed:120, post:2400 },
+  { fx:'blackout', text:'', ms:2200 },
+  { w:'them', t:'你现在是第五个读完的人。', speed:140, post:1600 },
+  { w:'them', t:'这本书的最后一页，是空的。', speed:130, post:1400 },
+  { w:'them', t:'它在等你，替它写完。', speed:150, cls:'pale', post:2600 },
+], choices: [
+  { t:'替它写完。', to:'f_write' },
+  { t:'把书合上。', to:'f_close' },
+]},
+
+f_write: { steps: [
+  { fx:'typing', ms:3800 },
+  { w:'them', t:'那么，只剩最后一个问题。', speed:130, post:1800 },
+  { w:'them', t:'小雨想问你——', speed:120, post:1400 },
+  { w:'them', t:'你愿意替我，被记得吗？', speed:150, cls:'pale', post:2600 },
+], choices: [
+  { t:'愿意。', to:'f_yes' },
+  { t:'不愿意。', to:'f_no' },
+]},
+
+f_yes: { steps: [
+  { fx:'typing', ms:3000 },
+  { w:'them', t:'好。', speed:200, post:2200 },
+  { fx:'knock', n:3 },
+  { w:'them', t:'从现在起，凌晨 3:17 醒来的人——', speed:130 },
+  { w:'them', t:'会听见你。', speed:170, cls:'red', post:2600, shaky:true },
+  { fx:'flash', color:'#5a0f0f', ms:700 },
+  { fx:'blackout', text:'第五篇 · 完', ms:3000 },
+], end: { key:'yes', title:'最终结局 · 第五篇',
+  note:'你答应了。<br>书合上了。你的名字，在封底。',
+  sub:'—— 目录里多出了一篇。作者：你。' } },
+
+f_no: { steps: [
+  { fx:'typing', ms:4000 },
+  { w:'them', t:'没关系。', speed:160, post:1800 },
+  { w:'them', t:'上一个说「不」的人——', speed:130, post:1400 },
+  { w:'them', t:'现在是第一篇。', speed:150, cls:'red', post:2400, shaky:true },
+  { w:'them', t:'你可以再想想。书等得起。', speed:130, post:1600 },
+  { w:'them', t:'你也等得起。大概。', speed:150, post:2400 },
+  { fx:'blackout', text:'', ms:2400 },
+], end: { key:'no', title:'最终结局 · 等得起',
+  note:'你拒绝了。<br>书没有合上书页。它只是，不再翻页。',
+  sub:'—— 凌晨 3:17，如果你醒了，别去拿手机。它在等你的答复。' } },
+
+f_close: { steps: [
+  { w:'sys', t:'我合上了书。', speed:120, post:1600 },
+  { w:'sys', t:'房间很安静。手机显示：{time}。' },
+  { w:'inner', t:'可是{name}，字已经读进来了。', post:1800 },
+  { w:'inner', t:'书不需要你写完。', post:1200 },
+  { w:'inner', t:'它只需要你读完。', cls:'red', speed:170, post:2400 },
+  { fx:'blackout', text:'', ms:2600 },
+  { w:'sys', t:'后来，我去翻那本书的目录。' },
+  { w:'sys', t:'第五篇的标题，变了。', post:1600 },
+  { fx:'flicker' },
+  { w:'sys', t:'现在它叫——', speed:130, post:1400 },
+  { w:'sys', t:'《{name}》。', speed:220, cls:'pale', post:2800 },
+], end: { key:'close', title:'最终结局 · 署名',
+  note:'你合上了书。<br>书没有合上你。',
+  sub:'—— 这本书，还会继续多下去。' } },
+
+};
+
+/* ============================================================
+   剧本 · 第五篇（变体）《读不下去的人》
+   —— 四篇全部「未读完」时出现
+   ============================================================ */
+
+NODES.finalAngry = {
+
+f2_start: { steps: [
+  { w:'sys', t:'这一篇，也不在目录里。' },
+  { w:'sys', t:'是你把它「剩」出来的。', post:1800 },
+  { fx:'typing', ms:3600, who:'小雨' },
+  { w:'call', t:'「四篇。」', speed:110, post:1200 },
+  { w:'call', t:'「你每一篇，都只读了一半。」', speed:110, post:2000 },
+  { w:'call', t:'「租客哥哥的后半夜。妈妈的启事墙。保安叔叔的记录本。还有那个接电话的哥哥。」', speed:95, post:1600 },
+  { w:'call', t:'「他们都卡在中间。等下半句。等得很冷。」', speed:100, post:2200 },
+  { w:'sys', t:'她的语气变了。' },
+  { w:'call', t:'「妈妈说，故事没有读完，人就出不来。」', speed:100, post:1600 },
+  { w:'call', t:'「他们四个，现在，卡在中间。」', speed:110, cls:'red', post:2200 },
+  { fx:'flicker' },
+  { w:'call', t:'「{name}。」', speed:150, cls:'pale', post:1800 },
+  { w:'call', t:'「你不想知道这本书的真相吗？」', speed:110, post:1400 },
+  { w:'call', t:'「真相是：书不在乎你读不读得完。」', speed:110, post:1600 },
+  { w:'call', t:'「它只在乎，有没有人留下来，把没读完的结尾补上。」', speed:100, post:2400 },
+  { w:'call', t:'「现在是 {time}。你读了四段开头，零个结尾。」', speed:110, post:2000 },
+  { w:'call', t:'「你打算，怎么办？」', speed:130, post:2200 },
+], choices: [
+  { t:'替他们把结尾补上。', to:'f2_fix' },
+  { t:'还是合上。', to:'f2_close' },
+]},
+
+f2_fix: { steps: [
+  { fx:'typing', ms:3000, who:'小雨' },
+  { w:'call', t:'「好。」', speed:160, post:2000 },
+  { w:'call', t:'「四个半篇，拼起来，正好是完整的一篇。」', speed:110, post:1600 },
+  { w:'call', t:'「就叫它——第五篇。」', speed:120, post:2200 },
+  { fx:'knock', n:3 },
+  { fx:'tremble' },
+  { w:'call', t:'「结尾差的那一部分，」', speed:110 },
+  { w:'call', t:'「用你补上。」', speed:150, cls:'red', post:2600, shaky:true },
+  { fx:'flash', color:'#5a0f0f', ms:700 },
+  { fx:'blackout', text:'第五篇 · 完', ms:3000 },
+], end: { key:'fix', title:'最终结局 · 半页书',
+  note:'你替四个没读完的人，补上了结尾。<br>用的是你自己。',
+  sub:'—— 书页只有一半是白的。另一半，是你。' } },
+
+f2_close: { steps: [
+  { fx:'typing', ms:4200, who:'小雨' },
+  { w:'call', t:'「又合上。」', speed:140, post:1600 },
+  { w:'call', t:'「这是你今天，第几次半途而废了？」', speed:110, post:1400 },
+  { w:'call', t:'「我数着呢。」', speed:150, cls:'pale', post:2200 },
+  { w:'call', t:'「被剩下一半的书，你猜，」', speed:110 },
+  { w:'call', t:'「它会不会，也剩下你？」', speed:150, cls:'red', post:2600, shaky:true },
+  { fx:'blackout', text:'', ms:2600 },
+], end: { key:'close2', title:'最终结局 · 剩下一半',
+  note:'你放弃了四次。<br>书放弃你，只需要一次。',
+  sub:'—— 下次翻开任何一本书，先看最后一页。看看有没有你的名字。' } },
+
+};
+
+/* ============================================================
+   目录 / 启动
+   ============================================================ */
+
+const BOOK = [
+  { id:'huihua',  no:'第一篇', name:'回话', desc:'顶楼的租客 · 凌晨 3:17 的私信' },
+  { id:'zhaoling', no:'第二篇', name:'招领', desc:'一个母亲贴出的启事，开始有人回复' },
+  { id:'shouye',  no:'第三篇', name:'守夜', desc:'一本不肯停笔的值班记录' },
+  { id:'yexian',  no:'第四篇', name:'夜线', desc:'每晚 3:17 准时接入的来电' },
+];
+
+/* 小雨语录 */
+const XY_PANEL = [
+  '「你也要走了吗？」',
+  '「上一个读到这里就关掉的人，现在住在第一篇里。」',
+  '「妈妈说，把书读完的人，才是好孩子。」',
+  '「你翻页的声音，我在书里听得见。」',
+  '「别关。我怕黑。」',
+  '「你猜现在是几点？猜对了……也没有奖励。」',
+  '「出去可以。回来的时候，我还停在这一页。」',
+  '「你是不是觉得，这些只是字？字也会记住人的。」',
+];
+const XY_QUIT = [
+  '「真的要走吗？你才读到一半。」',
+  '「好吧。走就走。反正你会回来的。他们最后，都回来了。」',
+  '「退出？嘻嘻。你以为目录，在书的外面吗？」',
+  '「你们都这样！读一半就走！所以我才一直一个人！」',
+  '「走之前……能不能把灯留着？」',
+  '「你选的这个，它也记下来了哦。」',
+];
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+/* 目录旁白（无特殊状态时随机轮换） */
+const NOTE_IDLE = [
+  '书页在动。没有风。',
+  '今天也很安静。安静得像 3:17。',
+  '书架有四格。有时候，是五格。',
+  '别翻太快。它会跟不上。',
+  '你来了。书就知道了。',
+  '目录没有变。大概。',
+];
+
+/* 把留言贴到目录墙上（歪歪扭扭的小纸条） */
+function renderWallNotes(newIdx) {
+  const wall = $('#wallNotes');
+  wall.innerHTML = '';
+  NOTES.forEach((n, i) => {
+    const d = document.createElement('div');
+    d.className = 'wallnote';
+    d.textContent = n.length > 40 ? n.slice(0, 40) + '……' : n;
+    const seed = Math.sin(i * 127.1 + 311.7) * 43758.5453;
+    const rnd = seed - Math.floor(seed);
+    const rnd2 = Math.abs((Math.sin(i * 74.7 + 19.3) * 24634.6345) % 1);
+    d.style.left = (4 + rnd * 74) + '%';
+    d.style.top = (6 + rnd2 * 78) + '%';
+    d.style.setProperty('--nr', ((rnd - 0.5) * 13).toFixed(1) + 'deg');
+    d.style.setProperty('--no', (0.62 + rnd * 0.34).toFixed(2));
+    d.title = '（撕掉）';
+    if (i === newIdx) d.classList.add('note-in');       // 新贴的纸条：弹贴入场
+    d.onclick = () => {                                  // 点击撕去
+      if (d.classList.contains('torn')) return;
+      d.classList.add('torn');
+      paperTear();
+      NOTES.splice(i, 1);
+      try { localStorage.setItem('jn7_notes', JSON.stringify(NOTES)); } catch(e){}
+      xyToast(pick(XY_TEAR));
+      setTimeout(() => renderWallNotes(), 780);
+    };
+    wall.appendChild(d);
+  });
+}
+
+function buildMenu() {
+  const toc = $('#toc');
+  toc.innerHTML = '';
+  renderWallNotes();
+  const resolved = allFourResolved();
+
+  BOOK.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'toc-item';
+    if (isRead(item.id)) div.classList.add('read');
+    else if (PROGRESS[item.id] === 'quit') div.classList.add('gaveup');
+    else if (PROGRESS[item.id] === 'paused') div.classList.add('unfinished');
+    div.innerHTML =
+      '<div class="no">' + item.no + '</div>' +
+      '<div class="name">' + item.name + '</div>' +
+      '<div class="desc">' + item.desc + '</div>';
+    if (isRead(item.id)) {
+      // 已读章节不可重读，除非重置整个游戏
+      div.onclick = () => { uiTick(false); xyToast(pick(XY_READ_LOCKED), 3800); };
+    } else if (PROGRESS[item.id] === 'quit') {
+      // 放弃：撕掉了，不可再读
+      div.onclick = () => { uiTick(false); xyToast(pick(XY_GAVE_UP), 3800); };
+    } else if (PROGRESS[item.id] === 'paused') {
+      // 未读完：小雨调侃一句，从离开的位置续读（导航锁：旁白期间防连点）
+      div.onclick = () => {
+        if (toc.dataset.nav) return;
+        toc.dataset.nav = '1';
+        uiTick(true);
+        xyToast(pick(XY_TEASE));
+        setTimeout(() => startStory(item.id), 1500);
+      };
+    } else {
+      div.onclick = () => {
+        if (toc.dataset.nav) return;
+        toc.dataset.nav = '1';
+        uiTick(true);
+        startStory(item.id);
+      };
+    }
+    toc.appendChild(div);
+  });
+
+  // 第五篇：四篇都有结果后出现；全部「未读完」时是另一个版本
+  if (resolved) {
+    const angry = allFourQuit();
+    const fid = angry ? 'finalAngry' : 'final';
+    const div = document.createElement('div');
+    div.className = 'toc-item';
+    if (!PROGRESS[fid]) div.classList.add('new-item');
+    else div.classList.add('read');
+    div.innerHTML =
+      '<div class="no">第五篇</div>' +
+      '<div class="name">' + (angry ? '读不下去的人' : '读到这里的人') + '</div>' +
+      '<div class="desc">' + (angry ? '（她生气了。）' : '（这一篇，之前不在这里）') + '</div>';
+    if (PROGRESS[fid]) div.onclick = () => { uiTick(false); xyToast(pick(XY_READ_LOCKED), 3800); };
+    else div.onclick = () => {
+      if (toc.dataset.nav) return;
+      toc.dataset.nav = '1';
+      uiTick(true);
+      startStory(fid);
+    };
+    toc.appendChild(div);
+  }
+
+  // 通关第五篇后：第六篇 · 正在写
+  if (finalDone()) {
+    const div = document.createElement('div');
+    div.className = 'toc-item dead new-item';
+    div.innerHTML =
+      '<div class="no">第六篇</div>' +
+      '<div class="name">……</div>' +
+      '<div class="desc">正在写。作者：' + playerName + '</div>';
+    toc.appendChild(div);
+  }
+
+  const note = $('#bookNote');
+  if (finalDone()) {
+    note.textContent = '「天亮了。原来书的外面，是这个颜色。」';
+  } else if (resolved && allFourQuit()) {
+    note.textContent = '四篇，都只读了一半。她在第五篇里等你。';
+  } else if (resolved) {
+    note.textContent = '这本书现在有五篇。你翻开它的时候，是四篇。';
+  } else if (FOUR.some(id => PROGRESS[id] === 'quit')) {
+    note.textContent = '有的读完了，有的没有。书架不整齐的时候，她会不高兴。';
+  } else {
+    note.textContent = pick(NOTE_IDLE);
+  }
+  // 重置越多，目录文字越不安分
+  if (RESETS > 0 && note.textContent) {
+    note.textContent = corruptText(note.textContent, Math.min(0.16, RESETS * 0.04));
+  }
+}
+
+function showMenu() {
+  runToken++;                       // 作废一切进行中的输出
+  stopAmbient();
+  fadeOutStage();                   // 淡出清场，避免切页闪旧内容
+  document.body.classList.toggle('inverted', shouldInvert());  // 读完第五篇：白底黑字
+  buildMenu();
+  $('#toc').dataset.nav = '';          // 回到目录：解除导航锁
+  $('#endScreen').classList.add('hidden');
+  $('#settingsPanel').classList.remove('on');
+  $('#quitPanel').classList.remove('on');
+  $('#menuScreen').classList.remove('hidden');
+  $('#settingsBtn').style.display = 'block';
+}
+
+const START_NODE = { huihua:'start', zhaoling:'z_start', shouye:'s_start', yexian:'y_start', finalAngry:'f2_start', final:'f_start' };
+
+const TITLE_CARD = {
+  huihua:'第 一 篇 · 回 话', zhaoling:'第 二 篇 · 招 领',
+  shouye:'第 三 篇 · 守 夜', yexian:'第 四 篇 · 夜 线',
+  final:'第 五 篇 · 读 到 这 里 的 人', finalAngry:'第 五 篇 · 读 不 下 去 的 人',
+};
+
+async function startStory(id) {
+  runToken++;
+  curStory = id;
+  $('#menuScreen').classList.add('hidden');
+  await fadeOutStage();
+  $('#settingsBtn').style.display = 'block';
+  scheduleAmbient();                                    // 环境微崩坏调度
+  // 章节题签
+  await typeLine({ w:'sys', t:(TITLE_CARD[id] || ''), cls:'chapterTitle', speed:120, post:1400 }, runToken);
+  // 中途离开过的章节：从书签处续读
+  const p = getPause();
+  if (p && p.story === id && NODES[id] && NODES[id][p.node] && p.node !== START_NODE[id]) {
+    await typeLine({ w:'sys', t:'（你翻回了夹着书签的那一页。）', speed:70, post:1200 }, runToken);
+    go(p.node);
+  } else {
+    go(START_NODE[id]);
+  }
+}
+
+/* ---- 设置面板 ---- */
+function readingChapter(){ return !!curStory && $('#menuScreen').classList.contains('hidden') && $('#endScreen').classList.contains('hidden'); }
+
+$('#settingsBtn').onclick = () => {
+  initAudio(); uiTick(false);
+  delete $('#pmBack').dataset.locked; delete $('#pmHome').dataset.locked;  // 重开设置：解锁导航键
+  $('#xiaoyuLine').textContent = pick(XY_PANEL);
+  const reading = readingChapter();
+  $('#pmBack').style.display = reading ? 'block' : 'none';
+  $('#pmQuit').style.display = reading ? 'block' : 'none';
+  $('#pmHome').style.display = 'block';
+  $('#pmSound').textContent = muted ? '声音：关' : '声音：开';
+  $('#settingsPanel').classList.add('on');
+};
+$('#pmClose').onclick = () => { uiTick(false); $('#settingsPanel').classList.remove('on'); };
+$('#pmSound').onclick = () => { initAudio(); setMute(!muted); uiTick(false); $('#pmSound').textContent = muted ? '声音：关' : '声音：开'; };
+$('#pmBack').onclick = () => {                          // 返回目录：记为「未读完」，可续读
+  if ($('#pmBack').dataset.locked) return;              // 防连点重复计数
+  $('#pmBack').dataset.locked = '1';
+  uiTick(true);
+  if (readingChapter()) pauseCurrentChapter();
+  curStory = null;
+  showMenu();
+};
+$('#pmHome').onclick = () => {                          // 回到封面（不清档，记为「未读完」）
+  if ($('#pmHome').dataset.locked) return;              // 防连点重复计数
+  $('#pmHome').dataset.locked = '1';
+  uiTick(true);
+  delete $('#startBtn').dataset.locked;                 // 封面可再次翻书
+  if (readingChapter()) pauseCurrentChapter();
+  curStory = null;
+  runToken++;
+  stopAmbient();
+  fadeOutStage();                                        // 淡出清场，修复闪页
+  $('#settingsPanel').classList.remove('on');
+  $('#quitPanel').classList.remove('on');
+  $('#menuScreen').classList.add('hidden');
+  $('#endScreen').classList.add('hidden');
+  $('#settingsBtn').style.display = 'none';
+  document.body.classList.remove('breaking');
+  document.body.classList.toggle('inverted', shouldInvert());
+  const ss = $('#startScreen');
+  ss.classList.remove('hidden');
+  ss.style.opacity = '1';
+  if (Object.keys(PROGRESS).length > 0) {
+    $('#introText').innerHTML =
+      '一部故事集。四篇故事，互不相关。<br>……你上次也是这么被告知的。<br><br>读过的人，总以为自己能读第二次。<br>——你希望我怎么称呼你？';
+  }
+  if (savedName) {
+    lockNameInput();
+    $('#introText').innerHTML = $('#introText').innerHTML.replace('你希望我怎么称呼你？', '书脊上，已经写着你的名字了。');
+  }
+  $('#nameReact').textContent = '';
+  startRain();
+  startCoverGlitch();
+  $('#coverSettings').style.display = 'block';
+  $('#aboutBtn').classList.remove('hidden');
+  xyToast('「回封面？书会在这里，等你回来。」');
+};
+$('#pmQuit').onclick = () => {
+  uiTick(false);
+  delete $('#quitYes').dataset.locked;                  // 打开放弃确认：解锁确认键
+  $('#settingsPanel').classList.remove('on');
+  $('#quitLine').textContent = pick(XY_QUIT);
+  $('#quitPanel').classList.add('on');
+};
+$('#quitNo').onclick = () => { uiTick(false); $('#quitPanel').classList.remove('on'); };
+$('#quitYes').onclick = () => {
+  if ($('#quitYes').dataset.locked) return;             // 防连点重复计数
+  $('#quitYes').dataset.locked = '1';
+  uiTick(true);
+  if (curStory && !isRead(curStory)) {
+    PROGRESS[curStory] = 'quit';                       // 标记「放弃」，不可再读
+    saveProgress();
+    QUITS++; bump('jn7_quits', QUITS);                 // 放弃计数
+    clearPause(curStory);
+  }
+  curStory = null;
+  $('#quitPanel').classList.remove('on');
+  showMenu();
+};
+
+/* ---- 小雨气泡 ---- */
+let xyToastTimer = null;
+function xyToast(text, ms) {
+  const t = $('#xyToast');
+  t.textContent = text;
+  t.classList.add('on');
+  clearTimeout(xyToastTimer);
+  xyToastTimer = setTimeout(() => t.classList.remove('on'), ms || 3200);
+}
+const XY_READ_LOCKED = [
+  '「读过的页，回不去的。」',
+  '「这一篇已经住进书里了。想再看，就把整本书忘掉吧。」',
+  '「不能重读。这条不是我定的。是它定的。」',
+];
+const XY_TEASE = [
+  '「又回来了？我就知道。」',
+  '「这次要读完哦。拉钩。」',
+  '「嘻嘻。半途而废的人，身上会有书的味道。」',
+  '「你上次读到一半就跑了。我在这一页，等得可乖了。」',
+];
+const XY_TEAR = [
+  '「哎？那张……是我还没看完的。」',
+  '「撕掉的纸条，字还在墙上。你看不见而已。」',
+  '「好吧。那张归你。」',
+  '「嘶——好干脆。你对书，也这么干脆吗？」',
+];
+const XY_GAVE_UP = [
+  '「放弃的页，已经撕掉了。」',
+  '「你放弃了它。它就不理你了。」',
+  '「除非把整本书忘掉。不然，没得谈。」',
+];
+
+/* ---- 墙上留言 ---- */
+let NOTES = [];
+try { NOTES = JSON.parse(localStorage.getItem('jn7_notes') || '[]'); } catch(e){}
+const XY_NOTE_DEFAULT = [
+  '「我收到了。墙上的字，夜里会自己发光。」',
+  '「你写的字真好看。比妈妈凌晨写的，好看多了。」',
+  '「这张我贴在床头了。别告诉别人。」',
+  '「看过了。你猜，我会不会回写？」',
+  '「墙快贴满了。你再来，我就给你留最中间的位置。」',
+];
+function noteReply(text) {
+  if (/妈妈/.test(text)) return '「……你认识我妈妈吗？她写到第三百张启事的时候，手一直在抖。」';
+  if (/小雨/.test(text)) return '「你在叫我的名字。我在听。我一直在听。」';
+  if (/怕|害怕|恐怖/.test(text)) return '「怕就对了。妈妈说过，怕，是记得的开始。」';
+  if (/再见|拜拜|走了/.test(text)) return '「再见。门会自己留一条缝的。」';
+  if (/真相|为什么/.test(text)) return '「真相在第五篇。不过，要你先走到那里。」';
+  return pick(XY_NOTE_DEFAULT);
+}
+function renderNotes() {
+  const last = NOTES.slice(-3);
+  $('#noteList').innerHTML = last.map(n => '· ' + n.replace(/</g,'＜').slice(0,28)).join('<br>')
+    + (NOTES.length ? '<br>——墙上已经有 ' + NOTES.length + ' 张便签。' : '');
+}
+$('#pmNote').onclick = () => {
+  uiTick(false);
+  $('#settingsPanel').classList.remove('on');
+  $('#noteReply').textContent = '';
+  renderNotes();
+  $('#notePanel').classList.add('on');
+};
+$('#noteClose').onclick = () => { uiTick(false); $('#notePanel').classList.remove('on'); };
+let noteSendLast = 0;
+$('#noteSend').onclick = () => {
+  const nowMs = Date.now();
+  if (nowMs - noteSendLast < 800) return;               // 防连点重复贴出
+  noteSendLast = nowMs;
+  uiTick(true);
+  const v = $('#noteText').value.trim();
+  if (!v) { $('#noteReply').textContent = '「空白的便签……也是一种留言吗？」'; return; }
+  NOTES.push(v);
+  try { localStorage.setItem('jn7_notes', JSON.stringify(NOTES)); } catch(e){}
+  $('#noteText').value = '';
+  $('#noteReply').textContent = noteReply(v);
+  renderNotes();
+  renderWallNotes(NOTES.length - 1);        // 立刻贴上目录的墙（弹贴入场）
+};
+
+/* ---- 重置游戏（崩坏序列） ---- */
+let rushTimer = null, chaosTimer = null;
+function droneRush(level) {
+  if (!droneNodes) return;
+  const t = AC.currentTime;
+  droneNodes.g.gain.cancelScheduledValues(t);
+  droneNodes.g.gain.linearRampToValueAtTime(muted?0:Math.min(0.16, 0.05 + level*0.03), t + 1.0);
+  droneNodes.o1.frequency.linearRampToValueAtTime(48 + level*13, t + 1.4);
+  droneNodes.o2.frequency.linearRampToValueAtTime(48.7 + level*16, t + 1.4);
+}
+function startPulse() {
+  stopPulse();
+  let iv = 900;
+  const beat = () => { knock(); iv = Math.max(230, iv*0.86); rushTimer = setTimeout(beat, iv); };
+  beat();
+}
+function stopPulse(){ if (rushTimer) { clearTimeout(rushTimer); rushTimer = null; } }
+function chaosRainOnce() {
+  const c = $('#chaos');
+  for (let i = 0; i < 5; i++) {
+    const s = document.createElement('span');
+    s.textContent = GLITCH_CHARS[Math.floor(Math.random()*GLITCH_CHARS.length)];
+    s.style.left = (Math.random()*96) + 'vw';
+    s.style.top = '-4vh';
+    s.style.fontSize = (14 + Math.random()*22) + 'px';
+    s.style.animationDuration = (1.6 + Math.random()*2.6) + 's';
+    c.appendChild(s);
+  }
+  while (c.children.length > 110) c.removeChild(c.firstChild);
+}
+function startChaos(){ $('#chaos').style.display='block'; stopChaosTimer(); chaosTimer = setInterval(chaosRainOnce, 180); }
+function stopChaosTimer(){ if (chaosTimer) { clearInterval(chaosTimer); chaosTimer = null; } }
+function stopChaos(){ stopChaosTimer(); const c = $('#chaos'); c.style.display='none'; c.innerHTML=''; }
+function corruptText(t, ratio) {
+  return t.split('').map(ch => (ch.trim() && Math.random() < ratio) ? GLITCH_CHARS[Math.floor(Math.random()*GLITCH_CHARS.length)] : ch).join('');
+}
+
+const RESET_ROUNDS = [
+  { q:'「你要把我们，忘掉吗？」', yes:'会忘掉的', no:'算了', level:1 },
+  { q:'「等等。你不是认真的。你刚才，还读得好好的。」', yes:'我是认真的', no:'好吧，不重置', level:2 },
+  { q:'「你说话啊？！书忘掉的话，妈妈写我的那些页，也会一起死掉的！」', yes:'……忘掉', no:'我做不到', level:3 },
+  { q:'「好。好！！那你按啊。按下去，我们都——」', yes:'忘　掉', no:null, level:4 },
+];
+let resetRound = 0;
+
+function renderResetRound() {
+  const r = RESET_ROUNDS[resetRound];
+  const corrupt = resetRound >= 2;
+  $('#resetLine').textContent = corrupt ? corruptText(r.q, 0.14) : r.q;
+  $('#resetYes').textContent = corrupt ? corruptText(r.yes, 0.2) : r.yes;
+  if (r.no) { $('#resetNo').style.display='block'; $('#resetNo').textContent = corrupt ? corruptText(r.no, 0.2) : r.no; }
+  else $('#resetNo').style.display='none';
+  droneRush(r.level);
+  if (r.level >= 2) { document.body.classList.add('breaking'); startPulse(); startChaos(); }
+  if (r.level >= 3) { flashFx('#4a0d0d', 600); tremble(); }
+}
+
+function resetCleanup(calm) {
+  stopPulse(); stopChaos();
+  document.body.classList.remove('breaking');
+  if (calm) droneCalm();
+  document.title = '建宁里7号 · 故事集';
+}
+
+$('#pmReset').onclick = () => {
+  initAudio(); uiTick(false);
+  $('#settingsPanel').classList.remove('on');
+  resetRound = 0;
+  renderResetRound();
+  $('#resetPanel').classList.add('on');
+};
+$('#resetNo').onclick = () => {
+  uiTick(false);
+  $('#resetPanel').classList.remove('on');
+  resetCleanup(true);
+  xyToast('「……哼。这次，就原谅你。」');
+};
+$('#resetYes').onclick = async () => {
+  uiTick(true);
+  resetRound++;
+  if (resetRound < RESET_ROUNDS.length) { renderResetRound(); return; }
+  // 最终确认：崩溃
+  $('#resetPanel').classList.remove('on');
+  droneSurge(4);
+  flashFx('#6b1111', 400);
+  setTitleTemp('▓▒░▓▒░', 6000);
+  // 崩坏尾声：压黑并保持黑场，直接衔接封面，不再闪回目录
+  const b = $('#blackout'), bt = b.querySelector('.btext');
+  bt.textContent = '';
+  b.classList.add('on');
+  await sleep(1500);
+  bt.textContent = '那就当，我们从来没见过。';
+  bt.classList.add('show');
+  await sleep(3200);
+  bt.classList.remove('show');
+  await sleep(900);                                  // 黑场停留，不再亮起
+  stopPulse(); stopChaos();
+  document.body.classList.remove('breaking');
+  try {
+    localStorage.removeItem('jn7_progress');
+    localStorage.removeItem('jn7_notes');
+    localStorage.removeItem('jn7_name');
+    localStorage.removeItem('huihua_finished');
+    RESETS++;                                        // 重置计数：不清除，越重置越崩坏
+    localStorage.setItem('jn7_resets', String(RESETS));
+    sessionStorage.setItem('jn7_boot_black', '1');   // 让封面从黑场浮现
+  } catch(e){}
+  location.reload();
+};
+
+/* ---- 玩法介绍 ---- */
+$('#pmHelp').onclick = () => { uiTick(false); $('#settingsPanel').classList.remove('on'); $('#helpPanel').classList.add('on'); };
+$('#helpClose').onclick = () => { uiTick(false); $('#helpPanel').classList.remove('on'); };
+$('#startHelp').onclick = () => { uiTick(false); $('#helpPanel').classList.add('on'); };
+$('#aboutBtn').onclick = () => { initAudio(); uiTick(false); $('#aboutPanel').classList.add('on'); };
+$('#aboutClose').onclick = () => { uiTick(false); $('#aboutPanel').classList.remove('on'); };
+$('#coverSettings').onclick = () => {
+  initAudio(); uiTick(false);
+  delete $('#pmBack').dataset.locked; delete $('#pmHome').dataset.locked;
+  $('#xiaoyuLine').textContent = pick(XY_PANEL_COVER);
+  $('#pmBack').style.display = 'none';                  // 封面上没有「返回目录」「放弃本章」「回到封面」
+  $('#pmQuit').style.display = 'none';
+  $('#pmHome').style.display = 'none';
+  $('#pmSound').textContent = muted ? '声音：关' : '声音：开';
+  $('#settingsPanel').classList.add('on');
+};
+
+$('#collapseBtn').onclick = () => {
+  uiTick(true);
+  $('#collapseScreen').classList.remove('on');
+  curStory = null;
+  showMenu();
+};
+$('#backBtn').onclick = () => { uiTick(false); curStory = null; showMenu(); };
+$('#mute').onclick = () => { initAudio(); setMute(!muted); };
+
+/* ---- 主页面背景词雨 ---- */
+const RAIN_WORDS = [
+  '回话','招领','守夜','夜线','建宁里','501','601','3:17','别回头','五楼',
+  '小雨','妈妈','启事','值班记录','空房','无异常','拖椅子','三下','装睡',
+  '门牌','读者','书页','听见','记得','楼梯','热线','空号','凌晨','天亮',
+];
+let rainTimer = null;
+function rainOnce() {
+  const c = $('#bgRain');
+  if (!c || c.children.length > 46) return;
+  const s = document.createElement('span');
+  s.textContent = RAIN_WORDS[Math.floor(Math.random()*RAIN_WORDS.length)];
+  s.style.left = (Math.random()*90) + '%';
+  s.style.fontSize = (10 + Math.random()*4.5) + 'px';
+  s.style.setProperty('--o', (0.05 + Math.random()*0.09).toFixed(2));
+  s.style.animationDuration = (8 + Math.random()*8) + 's';
+  c.appendChild(s);
+  setTimeout(() => s.remove(), 17000);
+}
+function startRain(){ stopRain(); rainTimer = setInterval(rainOnce, 420); }
+function stopRain(){ if (rainTimer) { clearInterval(rainTimer); rainTimer = null; } const c = $('#bgRain'); if (c) c.innerHTML=''; }
+
+/* ---- 称呼互动 ---- */
+function nameReaction(v) {
+  if (!v) return { name:'无名氏', text:'「欢迎呀~无名氏先生。或是，女士？」', delay:2800 };
+  if (/妈妈/.test(v)) return { name:v, text:'「……你刚才，说什么？」\n「你再说一遍？」', delay:3400 };
+  if (/哥哥/.test(v)) return { name:v, text:'「哥哥？嘻嘻。上一个让我叫哥哥的，现在是第四篇。」', delay:3200 };
+  if (/姐姐/.test(v)) return { name:v, text:'「姐姐。叫姐姐的人，一般会读到最后。大概。」', delay:2800 };
+  if (/小雨/.test(v)) return { name:v, text:'「这是我的名字。你怎么会——……算了。进来吧。」', delay:3200 };
+  if (/死|鬼|尸|殺|杀/.test(v)) return { name:v, text:'「这种词，写在墙上，是擦不掉的。」', delay:2800 };
+  if (v.length === 1) return { name:v, text:'「一个字？好短的称呼。短的东西，容易被忘掉哦。」', delay:2600 };
+  if (v.length >= 6) return { name:v, text:'「好长的称呼……墙上，有地方写吗？」', delay:2600 };
+  return { name:v, text:'「' + v + '。好。我记住了。」', delay:2200 };
+}
+
+/* ---- 名字写进书脊：填过就不能再改，除非重置 ---- */
+let savedName = '';
+try { savedName = localStorage.getItem('jn7_name') || ''; } catch(e){}
+function lockNameInput() {
+  const inp = $('#nameInput');
+  inp.value = savedName;
+  inp.disabled = true;
+  inp.classList.add('locked');
+  $('#nameLock').textContent = '名字，已经写进书脊了。想改——只能把整本书忘掉。';
+}
+
+/* ---- 封面文字乱码：时不时跳出来 ---- */
+let coverGlitchTimer = null;
+const COVER_GLITCH_ELS = ['#startScreen h1', '#introText', '#startScreen .warn'];
+function startCoverGlitch() {
+  stopCoverGlitch();
+  COVER_GLITCH_ELS.forEach(sel => { const el = $(sel); if (el) delete el.dataset.orig; });
+  const tickGlitch = () => {
+    const ss = $('#startScreen');
+    if (!ss || ss.classList.contains('hidden')) return;
+    const el = $(COVER_GLITCH_ELS[Math.floor(Math.random() * COVER_GLITCH_ELS.length)]);
+    if (el) {
+      if (el.dataset.orig === undefined) el.dataset.orig = el.innerHTML;
+      const orig = el.dataset.orig;
+      const density = 0.10 + Math.min(0.2, RESETS * 0.04);   // 重置越多，封面越不安分
+      el.innerHTML = orig.split('<br>').map(seg =>
+        seg.trim() && Math.random() < 0.75 ? corruptText(seg, density) : seg
+      ).join('<br>');
+      setTimeout(() => { if (el.dataset.orig !== undefined) el.innerHTML = el.dataset.orig; }, 700 + Math.random() * 900);
+    }
+    coverGlitchTimer = setTimeout(tickGlitch, Math.max(4200, 12000 - RESETS * 1800) + Math.random() * 4000);
+  };
+  coverGlitchTimer = setTimeout(tickGlitch, 5200);
+}
+function stopCoverGlitch() { if (coverGlitchTimer) { clearTimeout(coverGlitchTimer); coverGlitchTimer = null; } }
+
+/* ---- 封面设置的旁白 ---- */
+const XY_PANEL_COVER = [
+  '「在封面就乱翻？你在找什么呀。」',
+  '「名字写在书脊上了。想换，得把整本书忘掉。」',
+  '「这里没有出口。出口，在故事里面。」',
+  '「慢慢看。妈妈的书，页边上全是规矩。」',
+];
+
+/* ---- 开场旁白（多版本） ---- */
+const INTRO_VARIANTS = [
+  '一部故事集。四篇故事，互不相关。',
+  '一部故事集。四篇故事。……大概，互不相关。',
+  '一部故事集。它在书架上，等了你很久。',
+  '一部故事集。翻开之前，它先想认识认识你。',
+];
+
+let playedBefore = false;
+try { playedBefore = Object.keys(PROGRESS).length > 0; } catch(e){}
+if (playedBefore) {
+  $('#introText').innerHTML =
+    '一部故事集。四篇故事，互不相关。<br>……你上次也是这么被告知的。<br><br>读过的人，总以为自己能读第二次。<br>——你希望我怎么称呼你？';
+} else {
+  $('#introText').innerHTML = pick(INTRO_VARIANTS) + '<br><br>开始之前，回答我一个问题——<br>你希望我怎么称呼你？';
+}
+if (savedName) {
+  playerName = savedName;
+  lockNameInput();
+  $('#introText').innerHTML = $('#introText').innerHTML.replace('你希望我怎么称呼你？', '书脊上，已经写着你的名字了。');
+}
+startRain();
+startCoverGlitch();
+$('#coverSettings').style.display = 'block';
+$('#aboutBtn').classList.remove('hidden');
+
+/* 通关后：封面直接以反转色呈现 */
+document.body.classList.toggle('inverted', shouldInvert());
+/* 重置后：从黑场浮现 */
+try {
+  if (sessionStorage.getItem('jn7_boot_black')) {
+    sessionStorage.removeItem('jn7_boot_black');
+    const bf = $('#bootFade');
+    bf.style.transition = 'none';
+    bf.style.opacity = '1';
+    setTimeout(() => { bf.style.transition = 'opacity 2.4s ease'; bf.style.opacity = '0'; }, 500);
+    setTimeout(() => { bf.style.opacity = '0'; bf.style.display = 'none'; }, 3600);   // 兜底：绝不残留黑场
+  }
+} catch(e){}
+
+$('#startBtn').onclick = async () => {
+  if ($('#startBtn').dataset.locked) return;            // 旁白期间防连点
+  $('#startBtn').dataset.locked = '1';
+  uiTick(true);
+  const returning = !!savedName;                        // 名字已写进书脊：不再取名
+  const v = returning ? savedName : $('#nameInput').value.trim();
+  const r = returning
+    ? { name: savedName, text:'「' + savedName + '。欢迎回来。」', delay:1800 }
+    : nameReaction(v);
+  playerName = r.name;
+  if (!returning) {
+    savedName = playerName;
+    try { localStorage.setItem('jn7_name', savedName); } catch(e){}
+    lockNameInput();
+  }
+  stopCoverGlitch();
+  $('#coverSettings').style.display = 'none';
+  $('#aboutBtn').classList.add('hidden');
+  readT0 = Date.now();
+  initAudio();
+  $('#mute').classList.remove('hidden');
+  $('#nameReact').textContent = r.text;
+  await sleep(r.delay);
+  $('#startScreen').style.transition = 'opacity 2s';
+  $('#startScreen').style.opacity = '0';
+  stopRain();
+  await sleep(2000);
+  $('#startScreen').classList.add('hidden');
+  showMenu();
+};
+
+$('#nameInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') $('#startBtn').click();
+});
+</script>
+</body>
+</html>
